@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/noto-sans-devanagari';
+
+@theme {
+  --font-sans: 'Noto Sans Devanagari Variable', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --color-brand-50: #eef5f0;
+  --color-brand-100: #d8e8dd;
+  --color-brand-600: #2d6a4f;
+  --color-brand-700: #24563f;
+  --color-brand-800: #1b4332;
+  --color-brand-900: #12301f;
+  --color-paper: #f6f7f4;
+  --color-line: #dbe0d9;
+  --color-ink: #1b2620;
+  --color-muted: #56635b;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink antialiased;
+    line-height: 1.6; /* room for Devanagari vowel signs */
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  main:focus {
+    outline: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

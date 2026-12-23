@@ -1,0 +1,30 @@
+# Render blueprint for the backend. A paid plan is required: free instances have no persistent
+# disk, so the SQLite database and uploads would be lost whenever the service restarts.
+services:
+  - type: web
+    name: sevasetu-api
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # One process: SQLite has a single writer and login throttling is kept in memory.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.4
+      - key: ENVIRONMENT
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      # The exact frontend address, such as https://your-project.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false
