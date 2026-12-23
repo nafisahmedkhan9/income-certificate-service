@@ -31,7 +31,19 @@ The code is on GitHub (`origin`, branch `main`). Last full test results, all pas
 
 Follow section 15 of `README.md`. Step 1 (push to GitHub) is done.
 
-1. The owner creates Render and Vercel accounts. Render needs a paid plan: free instances have no persistent disk, so the database would be lost.
+### Resume here: free or paid Render plan
+
+The owner asked to avoid paying, since this is a hiring assignment. Free hosting was recommended, but **the owner has not confirmed it yet and nothing has been changed**: `render.yaml` still uses the paid `starter` plan with a disk. Ask for the decision first.
+
+- **Vercel:** the free Hobby plan is enough.
+- **Render free:** sleeps after about 15 minutes without visitors, and the next visit can take about a minute. There is no persistent disk, so new applications, decisions and uploads are lost on each sleep or restart. The demo accounts and 16 sample applications are recreated at startup.
+- **Render paid:** always on, and data is kept.
+
+If the owner chooses free: in `render.yaml` set `plan: free`, remove the `disk` block and set `DATA_DIR` to a writable folder inside the service. Update section 15 of `README.md`, which currently says a paid plan is needed, and state openly that the persistent storage asked for in `README.md` and `PROMPT.md` is not met on the free plan, with instructions for switching to a disk. Check Render's current free plan limits first. Step 5 below then becomes: after a restart, the demo data is back and login works.
+
+### Steps
+
+1. The owner creates Render and Vercel accounts, signing up with GitHub.
 2. Deploy the backend from `render.yaml` and check `/api/health`.
 3. Put the real backend address in `frontend/vercel.json` (currently `REPLACE-WITH-YOUR-BACKEND`), then deploy `frontend` to Vercel.
 4. Set `ALLOWED_ORIGINS` in Render to the exact Vercel address. If it is wrong, every login fails with `ORIGIN_NOT_ALLOWED`.
