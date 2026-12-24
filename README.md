@@ -54,6 +54,16 @@ The figures end in 2020-21 and do not explain why individual applications were l
 | Explain a decision later | Search for the file | A permanent history shows who did what, when and why |
 | See where time is lost | Count from registers | Reports show average days at each stage, including days spent waiting for the applicant |
 
+**Best and worst cases**
+
+| Case | Current process | With this application |
+|---|---|---|
+| **Best:** all documents present, everything matches | The limit is 15 days. The audit does not say how fast the quickest cases are | **Same-day approval is possible.** Each officer sees the file as soon as it is forwarded. If all three are available, our target is under one hour |
+| **Common:** one document missing | The gap may be noticed only when the file is examined | The gap is marked when the clerk opens the file, so it can be returned the same day with a clear reason. The total time then depends on the applicant |
+| **Worst:** several problems, returned before, overdue | Can pass the limit: 57% of decisions were late in 2018-19, the worst year in the audit | Listed first as overdue, with earlier reasons and gaps in one place. It can still take days, because of the applicant or a local enquiry |
+
+"Under one hour" is a target for the best case, not a measured result, and some offices may already be quick with simple cases. A pilot would test both.
+
 What does **not** change: officers still check every document and make every decision, and local enquiries, such as a Talathi's report, still happen outside this application.
 
 No time saving is claimed, because none has been measured. Section 10 explains how it would be.
@@ -296,6 +306,26 @@ Provide a complete application detail screen with:
 | Nayab Tahsildar | Understand the whole file quickly before deciding | Summarises the record and what both officers wrote | Same reason; it offers no draft for approval or rejection |
 
 Missing documents, income differences and deadlines are found by **ordinary rules, not AI**, because they need an exact answer every time. They still work when the AI service does not.
+
+**How documents are verified today**
+
+1. The clerk uploads a PDF, JPEG or PNG. The application checks only the file type and the size (up to 4 MB), and stores the file privately.
+2. The checklist shows which required documents are missing or not yet checked.
+3. An officer opens each document, compares it with the application, and records **Verified**, **Needs clarification**, **Invalid** or **Not applicable**. The last three need an explanation.
+4. The result, officer and time are kept in the history. After a correction, every document is checked again.
+
+**The application stores documents; it does not read them.** Neither the rules nor the AI see what is inside a file, so a wrong name, year or amount on a document must be noticed by the officer. The AI works only from the information typed into the application.
+
+**What could make it faster later**
+
+| Next step | How it would help |
+|---|---|
+| 1. Check the upload: blurred, cut off or the wrong type of document | The applicant can fix it at the counter instead of days later |
+| 2. Read the name, address, income year and amounts, and show them beside the application | The officer confirms a highlighted difference instead of searching for it |
+| 3. Run the same checks at the service centre, before submission | Likely the largest gain, because it prevents returns |
+| 4. Fetch documents from official digital sources, where allowed | Less uploading and less doubt about whether a document is genuine. This is integration, not AI |
+
+An officer would still confirm every value. Before any of this, reading accuracy must be measured on Marathi and handwritten papers, and processing of real documents needs approval, consent and a provider or local model suited to personal data. AI should not be used to declare a document genuine.
 
 **How it works**
 
