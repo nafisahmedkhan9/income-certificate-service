@@ -666,7 +666,7 @@ Rules followed throughout:
 
 ## 12. Local Setup
 
-**Current status:** the complete workflow works in Marathi and English. AI assistance (section 5.5) works with or without an API key, and the application is deployed (section 15). Progress is tracked in section 20 of `IMPLEMENTATION_PLAN.md`; [docs/DEMO.md](docs/DEMO.md) is a guided tour.
+**Current status:** the complete workflow works in Marathi and English. AI assistance (section 5.5) works with or without an API key, and the application is deployed (section 15). [docs/DEMO.md](docs/DEMO.md) is a guided tour.
 
 Requirements:
 - Python 3.11+
@@ -778,7 +778,6 @@ End-to-end:
 ```text
 sevasetu-ai/
 ├── README.md
-├── IMPLEMENTATION_PLAN.md
 ├── docs/                  (architecture, schema, demo tour)
 ├── render.yaml
 ├── .gitignore

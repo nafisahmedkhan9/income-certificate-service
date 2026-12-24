@@ -1,7 +1,7 @@
 # SevaSetu AI: Architecture and Contracts
 
 Status: design finalized 2026-12-23. Everything here is implemented. AI assistance was added on 2026-12-24 with Groq instead of Gemini.
-Where this document differs from README.md or IMPLEMENTATION_PLAN.md, this document wins; section 9 lists each difference.
+Where this document differs from README.md or the original plan, this document wins; section 9 lists each difference.
 Reference schema: [schema.sql](schema.sql).
 
 ## 1. System overview
