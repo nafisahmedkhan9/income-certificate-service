@@ -31,14 +31,17 @@ class Redactor:
         words = {p for p in phrases if p} | {w for p in phrases for w in p.split()}
         words = {w.strip(".,()") for w in words}
         # Longest first. The start must be a word start, because short names also occur inside
-        # ordinary words; the end is open, because Marathi adds endings to names.
+        # ordinary words. Marathi adds endings to names, so only Latin words need an end: "Tal"
+        # in an address must not match "Talathi".
         # House numbers are not names, and would also match the start of an amount.
         ordered = sorted(
             (w for w in words if len(w) >= 3 and not w.isdecimal()), key=len, reverse=True
         )
         if not ordered:
             return None
-        joined = "|".join(map(re.escape, ordered))
+        joined = "|".join(
+            re.escape(w) + ("(?![A-Za-z])" if w[-1].isascii() else "") for w in ordered
+        )
         return re.compile(rf"(?<![\w\u0900-\u097f])(?:{joined})", re.IGNORECASE)
 
     def __call__(self, text: str | None) -> str | None:

@@ -758,7 +758,7 @@ Recommended assignment deployment:
 This project asks for persistent storage, and the free Render plan used here **does not meet that requirement**. It has no persistent disk:
 
 - The service sleeps after 15 minutes without visitors, and the next visit takes about a minute to load.
-- On every sleep, restart or deploy, new applications, decisions, history and uploads are lost. The demo accounts and 16 sample applications are recreated at startup.
+- On every sleep, restart or deploy, new applications, decisions, history and uploads are lost. The demo accounts and 25 sample applications are recreated at startup.
 
 To keep data, use a paid plan with a disk (about $7.25 a month in December 2026). In `render.yaml`, change `plan` to `starter`, set `DATA_DIR` to `/var/data`, add the block below next to `healthCheckPath`, and push:
 

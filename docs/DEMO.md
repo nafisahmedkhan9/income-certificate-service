@@ -4,7 +4,7 @@ About 12 minutes. Start both servers as described in the README, then open http:
 
 If applications have been used up or everything is overdue, run `python -m app.cli reset-demo --yes` in `backend`. It deletes all data and recreates it with dates relative to today.
 
-The interface starts in Marathi. Switch to English at any time with the button in the sidebar.
+The interface starts in Marathi. Switch to English at any time with the button in the sidebar. The button changes the interface only. Names, addresses and remarks stay as they were entered, so the 25 sample applications include 16 in Marathi and 9 in English, at every stage of the workflow.
 
 ## 1. Clerk: verify and forward
 

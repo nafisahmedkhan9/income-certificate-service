@@ -62,12 +62,20 @@ test('every page is fully translated', async ({ page }) => {
   test.slow()
   await login(page, 'clerk', 'mr')
   const text = () => page.locator('body').innerText()
+  // Some sample applications were entered in English, and entered text is never translated.
+  const list = await page.request.get('/api/applications?page_size=100')
+  const entered = ((await list.json()).items as Record<string, string | null>[])
+    .flatMap((a) => [a.applicant_name, a.village, a.taluka, a.last_remarks])
+    .filter((value): value is string => /[A-Za-z]/.test(value ?? ''))
+    .sort((a, b) => b.length - a.length)
+  const withoutEntered = (shown: string) =>
+    entered.reduce((rest, value) => rest.replaceAll(value, ''), shown)
   for (const path of PAGES) {
     await visit(page, path)
     const marathi = await text()
     expect(marathi, path).not.toMatch(/\b[a-z]+(\.[a-z_A-Z]+)+\b(?<!\.pdf)/) // an untranslated key
     // Only names, codes and file formats stay in Latin script.
-    const latin = marathi
+    const latin = withoutEntered(marathi)
       .replace(/DEMO-(INC|PAY)-[\d-]+|\S+\.pdf|SevaSetu|English|AI|PDF|JPEG|PNG|MB/g, '')
       .match(/[A-Za-z]{2,}/g)
     expect(latin, path).toBeNull()

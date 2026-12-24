@@ -25,7 +25,7 @@ A prototype for a hiring assignment: tehsil officers process Maharashtra income 
 | 8: testing | Done |
 | 9: deployment | Done: live and tested, including a restart |
 
-The code is on GitHub (`origin`, branch `main`). Last full test results, all passing on 2026-12-24: 245 backend, 41 frontend, 14 browser tests. The detailed checklist is section 20 of `IMPLEMENTATION_PLAN.md`.
+The code is on GitHub (`origin`, branch `main`). Last full test results, all passing on 2026-12-24: 246 backend, 41 frontend, 14 browser tests. The detailed checklist is section 20 of `IMPLEMENTATION_PLAN.md`.
 
 ## Deployment
 
@@ -42,7 +42,7 @@ On 2026-12-24 the owner chose the **free** Render plan, and Vercel's free Hobby 
 
 Tested on 2026-12-24 on the public site: all three accounts, an upload, the full workflow, and all 13 browser tests.
 
-After a Render restart the same day, the 16 sample applications were back and all three accounts could log in. One login returned a 502 shortly after the restart; it did not recur in 20 more logins, and the cause was not confirmed. If it returns, check the Render logs.
+After a Render restart the same day, the sample applications were back and all three accounts could log in. One login returned a 502 shortly after the restart; it did not recur in 20 more logins, and the cause was not confirmed. If it returns, check the Render logs.
 
 Login throttling works per visitor through Vercel. Known gap: someone calling the Render address directly can avoid it by sending a different `X-Forwarded-For` each time. The demo passwords are public, so this matters only for real use.
 

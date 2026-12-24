@@ -47,6 +47,17 @@ def test_covers_every_status_and_deadline_state(applications):
     assert any(d > 3 for d in days_left)
 
 
+def test_every_status_has_marathi_and_english_samples(applications):
+    for english in (True, False):
+        chosen = [a for a in applications if a.applicant_name.isascii() == english]
+        assert {a.status for a in chosen} == {s.value for s in RESTING_STATUSES}
+        for app in chosen:
+            texts = [app.applicant_address, app.village, app.taluka, app.district]
+            texts += [t for m in app.family_members for t in (m.name, m.occupation)]
+            texts += [e.remarks for e in app.events if e.remarks]
+            assert all(t.isascii() == english for t in texts), app.applicant_name
+
+
 def test_each_officer_has_an_overdue_application(db, applications):
     roles = {u.id: u.role for u in db.scalars(select(User))}
     overdue = {

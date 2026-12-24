@@ -251,6 +251,9 @@ def test_redaction_keeps_ordinary_words_and_amounts():
     assert clean("पवारांचे गाव माण") == "[name]ांचे गाव [place]"
     assert clean("उत्पन्न 120000 वर्ष 2025-26") == "उत्पन्न 120000 वर्ष 2025-26"
     assert clean("") is None
+    clean = Redactor(names=["Amit Dilip Salunke"], places=["House No. 9, Tal. Baramati"])
+    text = "Talathi report on the household of Amit's father in Baramati"
+    assert clean(text) == "Talathi report on the household of [name]'s father in [place]"
 
 
 def test_the_key_is_never_shown(client):

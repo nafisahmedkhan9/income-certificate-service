@@ -110,10 +110,13 @@ class Case:
     declared_income: int | None = None  # defaults to the family total
     missing: tuple[DocumentCategory, ...] = ()
     minor: bool = False
+    english: bool = False  # entered in English; the application shows text as it was entered
 
 
 OK_CLERK = "अर्ज व कागदपत्रे तपासली. माहिती जुळते. पुढील पडताळणीसाठी सादर."
 OK_REVIEWER = "लिपिकांचे शेरे व उत्पन्नाचे पुरावे तपासले. अंतिम निर्णयासाठी सादर."
+OK_CLERK_EN = "Checked the application and documents. The details match. Sent for second verification."
+OK_REVIEWER_EN = "Checked the clerk's remarks and the income evidence. Sent for the final decision."
 
 CASES = [
     # New, not yet opened by the clerk
@@ -194,6 +197,48 @@ CASES = [
          [("राहुल भीमराव वाघमारे", R.SELF, "व्यावसायिक", 310000, "व्यवसाय")], 30,
          [start(29), forward(26, OK_CLERK), forward(22, OK_REVIEWER),
           reject(19, "एकाच उत्पन्न वर्षासाठी यापूर्वीच अर्ज सादर केलेला आढळला. त्यामुळे अर्ज नामंजूर.")]),
+    # Entered in English, one or more for each status
+    Case("Rahul Sanjay Patil", "Malegaon", "Baramati", A.DAILY_WAGE, P.EDUCATION,
+         [("Rahul Sanjay Patil", R.SELF, "Farm labourer", 52000, "Daily wages"),
+          ("Sangeeta Patil", R.SPOUSE, "Farm labourer", 46000, "Daily wages"),
+          ("Aarav Patil", R.SON, "Student", 0, None)], 1, english=True),
+    Case("Priya Mahesh Sawant", "Nhavare", "Shirur", A.SELF_EMPLOYED, P.GOVERNMENT_SCHEME,
+         [("Priya Mahesh Sawant", R.SELF, "Tailoring", 84000, "Business"),
+          ("Mahesh Sawant", R.SPOUSE, "Auto-rickshaw driver", 98000, "Business")], 3,
+         missing=(D.INCOME_PROOF,), english=True),
+    Case("Suresh Ganpat Bhosale", "Supe", "Baramati", A.LANDOWNER, P.GOVERNMENT_SCHEME,
+         # Declared income is lower than the family total.
+         [("Suresh Ganpat Bhosale", R.SELF, "Farmer", 110000, "Farming"),
+          ("Nikhil Bhosale", R.SON, "Private job", 138000, "Salary")], 4, [start(3)],
+         declared_income=110000, english=True),
+    Case("Neha Vinod Thakur", "Ranjangaon", "Shirur", A.SALARIED, P.SCHOLARSHIP,
+         [("Neha Vinod Thakur", R.SELF, "Office assistant", 156000, "Salary"),
+          ("Vinod Thakur", R.SPOUSE, "Security guard", 132000, "Salary")], 9,
+         [start(8), forward(7, OK_CLERK_EN),
+          send_back(5, "The self-declaration is not signed. Please submit a signed copy."),
+          resubmit(2, "The applicant submitted a signed self-declaration.")], english=True),
+    Case("Thomas Peter Fernandes", "Morgaon", "Baramati", A.PENSIONER, P.MEDICAL,
+         [("Thomas Peter Fernandes", R.SELF, "Retired", 192000, "Pension"),
+          ("Maria Fernandes", R.SPOUSE, "Homemaker", 0, None)], 7,
+         [start(6), forward(4, "The medical certificate is not available. Other documents are checked.")],
+         missing=(D.ADDITIONAL,), english=True),
+    Case("Ayesha Imran Khan", "Shikrapur", "Shirur", A.DAILY_WAGE, P.EDUCATION,
+         [("Ayesha Imran Khan", R.SELF, "Tailoring", 45000, "Business"),
+          ("Imran Khan", R.SPOUSE, "Carpenter", 90000, "Daily wages")], 8,
+         [start(7), forward(5, OK_CLERK_EN), forward(3, OK_REVIEWER_EN)], english=True),
+    Case("Kiran Baban Shelar", "Pandare", "Baramati", A.SALARIED, P.SCHOLARSHIP,
+         [("Kiran Baban Shelar", R.SELF, "Shop assistant", 174000, "Salary")], 6,
+         [start(5), send_back(4, "Income proof is not attached. Please submit it.")],
+         missing=(D.INCOME_PROOF,), english=True),
+    Case("Pooja Anil Wagh", "Talegaon Dhamdhere", "Shirur", A.SALARIED, P.EDUCATION,
+         [("Pooja Anil Wagh", R.SELF, "Nursery teacher", 186000, "Salary")], 22,
+         [start(21), forward(19, OK_CLERK_EN), forward(16, OK_REVIEWER_EN),
+          approve(13, "Checked all documents and remarks. The application is approved.")], english=True),
+    Case("Amit Dilip Salunke", "Loni Bhapkar", "Baramati", A.SELF_EMPLOYED, P.OTHER,
+         [("Amit Dilip Salunke", R.SELF, "Trader", 325000, "Business")], 27,
+         [start(26), forward(23, OK_CLERK_EN), forward(20, OK_REVIEWER_EN),
+          reject(17, "An application for the same income year already exists. The application is rejected.")],
+         english=True),
 ]
 
 
@@ -276,13 +321,18 @@ class _CaseBuilder:
         case, clerk = self.case, self.officers[Role.CLERK]
         at = self._at(case.submitted_days_ago, 0)
         total = sum(member[3] for member in case.family)
+        address = (
+            f"House No. {self.number}, At Post {case.village}, Tal. {case.taluka}, Dist. Pune"
+            if case.english
+            else f"घर क्र. {self.number}, मु. पो. {case.village}, ता. {case.taluka}, जि. पुणे"
+        )
         self.app = Application(
             reference_number=f"DEMO-INC-{at.astimezone(IST).year}-{self.number:04d}",
             applicant_name=case.name,
-            applicant_address=f"घर क्र. {self.number}, मु. पो. {case.village}, ता. {case.taluka}, जि. पुणे",
+            applicant_address=address,
             village=case.village,
             taluka=case.taluka,
-            district="पुणे",
+            district="Pune" if case.english else "पुणे",
             income_year=_income_year(at),
             annual_family_income=total if case.declared_income is None else case.declared_income,
             family_size=len(case.family),

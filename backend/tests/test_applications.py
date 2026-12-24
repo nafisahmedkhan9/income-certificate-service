@@ -30,7 +30,7 @@ def search(client, **params):
 
 def test_dashboard_counts_match_the_applications(officers):
     everything = search(officers["clerk"])["items"]
-    assert len(everything) == 16
+    assert len(everything) == 25
     pending = ("submitted", "clerk_review", "reviewer_review", "final_review")
     for role in ("clerk", "reviewer", "officer"):
         summary = officers[role].get("/api/dashboard/summary").json()
@@ -39,7 +39,7 @@ def test_dashboard_counts_match_the_applications(officers):
             return sum(1 for a in everything if test(a))
 
         assert summary["office"] == {
-            "total": 16,
+            "total": 25,
             "awaiting_correction": count(lambda a: a["status"] == "returned"),
             "approved": count(lambda a: a["status"] == "approved"),
             "rejected": count(lambda a: a["status"] == "rejected"),
@@ -59,7 +59,7 @@ def test_dashboard_counts_match_the_applications(officers):
 
 
 def test_priority_queue_order_and_scope(officers):
-    items = officers["clerk"].get("/api/dashboard/priority-applications").json()
+    items = officers["clerk"].get("/api/dashboard/priority-applications?limit=50").json()
     assert {a["assigned_to"]["role"] for a in items} == {"clerk"}
 
     def rank(a):
@@ -94,22 +94,22 @@ def test_search_by_marathi_name_and_reference(officers):
     assert [a["applicant_name"] for a in search(clerk, q="पवार")["items"]] == ["सुनीता रमेश पवार"]
     # The same letter typed as two code points
     assert search(clerk, q="नऱ्हे")["total"] == search(clerk, q="नर\u093cहे")["total"]
-    assert search(clerk, q="inc-")["total"] == 16
+    assert search(clerk, q="inc-")["total"] == 25
     assert search(clerk, q="%")["total"] == 0
-    assert search(clerk, q="   ")["total"] == 16
+    assert search(clerk, q="   ")["total"] == 25
 
 
 def test_filters(officers):
     clerk = officers["clerk"]
     everything = search(clerk)["items"]
-    assert search(clerk, status=["approved", "rejected"])["total"] == 3
+    assert search(clerk, status=["approved", "rejected"])["total"] == 5
     assert {a["status"] for a in search(clerk, stage="clerk")["items"]} == {
         "submitted", "clerk_review"
     }
     assert search(clerk, stage="clerk", status="approved")["total"] == 0
     options = clerk.get("/api/applications/filter-options").json()
-    assert options["talukas"] == ["मुळशी", "हवेली"]
-    assert sum(search(clerk, taluka=t)["total"] for t in options["talukas"]) == 16
+    assert options["talukas"] == ["Baramati", "Shirur", "मुळशी", "हवेली"]
+    assert sum(search(clerk, taluka=t)["total"] for t in options["talukas"]) == 25
     assert search(clerk, village=options["villages"][0])["total"] == 1
     mine = search(officers["officer"], scope="mine")["items"]
     assert {a["status"] for a in mine} == {"final_review"}
@@ -125,9 +125,9 @@ def test_filters(officers):
 
 def test_sorting_and_pages_cover_everything_once(officers):
     clerk = officers["clerk"]
-    pages = [search(clerk, page=p, page_size=5) for p in (1, 2, 3, 4, 5)]
-    assert [len(p["items"]) for p in pages] == [5, 5, 5, 1, 0]
-    assert len({a["id"] for p in pages for a in p["items"]}) == 16
+    pages = [search(clerk, page=p, page_size=5) for p in range(1, 7)]
+    assert [len(p["items"]) for p in pages] == [5, 5, 5, 5, 5, 0]
+    assert len({a["id"] for p in pages for a in p["items"]}) == 25
     newest = [a["submitted_at"] for a in search(clerk, sort="-submitted_at")["items"]]
     assert newest == sorted(newest, reverse=True)
 
@@ -175,7 +175,7 @@ def test_register_application(officers):
     assert response.status_code == 201, response.text
     app = response.json()
     assert app["applicant_name"] == "कविता नामदेव राऊत"
-    assert app["reference_number"].endswith("-0017")
+    assert app["reference_number"].endswith("-0026")
     assert app["status"] == "submitted" and app["assigned_to"]["role"] == "clerk"
     assert app["allowed_actions"] == ["start_review"]
     required = {c["category"] for c in app["checklist"] if c["required"]}
@@ -263,16 +263,16 @@ def test_data_is_locked_outside_clerk_review(officers, status):
 
 def test_report_metrics_match_the_seeded_history(officers):
     report = officers["reviewer"].get("/api/reports/metrics").json()
-    # Decided after 10, 18 and 11 days; the 18-day one missed its deadline.
-    assert report["average_processing_days"] == {"value": 13.0, "sample_size": 3}
-    assert report["median_processing_days"] == {"value": 11.0, "sample_size": 3}
-    assert report["decided_within_deadline_percent"] == {"value": 66.7, "sample_size": 3}
-    assert report["returned_percent"] == {"value": 25.0, "sample_size": 16}
-    assert report["complete_at_first_submission_percent"] == {"value": 75.0, "sample_size": 16}
+    # Decided after 10, 18, 11, 9 and 10 days; the 18-day one missed its deadline.
+    assert report["average_processing_days"] == {"value": 11.6, "sample_size": 5}
+    assert report["median_processing_days"] == {"value": 10.0, "sample_size": 5}
+    assert report["decided_within_deadline_percent"] == {"value": 80.0, "sample_size": 5}
+    assert report["returned_percent"] == {"value": 24.0, "sample_size": 25}
+    assert report["complete_at_first_submission_percent"] == {"value": 72.0, "sample_size": 25}
     office = officers["clerk"].get("/api/dashboard/summary").json()["office"]
     assert report["currently_overdue"] == office["overdue"]
-    # Final stage: 3, 4 and 3 days when decided, and 3 days before the one that was returned.
-    assert report["average_stage_days"]["officer"] == {"value": 3.3, "sample_size": 4}
+    # Final stage: 3, 4, 3, 3 and 3 days when decided, and 3 days before the one that was returned.
+    assert report["average_stage_days"]["officer"] == {"value": 3.2, "sample_size": 6}
 
 
 def test_report_without_data_shows_no_numbers(officers):
