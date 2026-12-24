@@ -8,27 +8,55 @@ The application provides a centralized dashboard for pending applications, role-
 
 > **Assignment prototype:** This application uses synthetic data and SQLite. It is not connected to the Maharashtra Government or Aaple Sarkar portal. It must not be used to issue real government certificates or make actual eligibility decisions.
 
+**Try it:** <https://sevasetu-income-certificate.vercel.app>. The login page has a button for each demo officer; the password is `Demo@12345`. The first visit can take about a minute while the free server wakes up. Use the मराठी/English button on the site, not browser translation.
+
+| Question | Where |
+|---|---|
+| The problem and who it affects | [1](#1-problem-statement), [2](#2-target-users) |
+| What changes for the officer: before and after | [1](#before-and-after) |
+| What the application does, and the workflow | [3](#3-government-service-and-workflow), [5](#5-main-features) |
+| Where AI helps and why | [5.5](#55-ai-assistance) |
+| How impact would be measured, and why it should work | [10](#10-impact-measurement) |
+| Main technical decisions | [11](#11-technical-and-security-decisions), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| How to run it locally | [12](#12-local-setup) |
+
 ---
 
 ## 1. Problem Statement
 
-Income certificate applications require multiple levels of verification before a decision can be made.
+Families in Maharashtra need an income certificate (उत्पन्न प्रमाणपत्र) for scholarships, fee concessions, medical help and government schemes. The notified time limit is 15 days. When it is late, a student can miss an admission or scholarship date.
 
-Government officers need to review applicant details, identity documents, address proofs, income evidence and other supporting documents.
+The Comptroller and Auditor General of India examined this service in [Report No. 1 of 2023](https://cag.gov.in/uploads/download_audit_report/2023/Report-No.-1-of-2023-PA-on-DPS-English-hyperlimked-0642151c79caa69.45874680.pdf) (Appendices 2.3 and 2.4):
 
-When information is incomplete or inconsistent, applications may need to be returned for correction.
+| Income certificates | 2016-17 | 2017-18 | 2018-19 | 2019-20 | 2020-21 |
+|---|---|---|---|---|---|
+| Applications decided | 39.5 lakh | 46.1 lakh | 54.0 lakh | 58.4 lakh | 50.1 lakh |
+| Decided after the 15-day limit | 11% | 27% | 57% | 0.3% | 5% |
+| Still pending | 1.2 lakh | 0.7 lakh | 0.8 lakh | 0.5 lakh | 2.4 lakh |
 
-Common operational challenges include:
+- Over the five years, **about 50.7 lakh of 248.2 lakh decisions (20%) were late**. Delays fell sharply in 2019-20, but 2020-21 still had 2.6 lakh late decisions and the highest pending count of the five years.
+- Across the 53 services examined, only 38% of pending applications were waiting for the department. The rest were waiting for the applicant or the service centre that applied for them (paragraph 2.8.1). An application stuck on a correction is therefore a large part of the problem, not only slow officers.
 
-- Difficulty identifying applications requiring immediate attention.
-- Repeated manual verification of supporting documents.
-- Limited visibility into the current processing stage.
-- Delays caused by incomplete applications.
-- Difficulty tracking remarks and previous decisions.
-- Lack of a consolidated application history.
-- Language barriers for field-level and extension-level workers.
+The figures end in 2020-21 and do not explain why individual applications were late.
 
-SevaSetu AI aims to make these activities easier through a simple, mobile-friendly, bilingual application.
+### Before and after
+
+"Before" describes manual handling with paper files and separate registers. It is our understanding of the work, **not an observation of a particular office**, and a pilot should check it first. "After" is what this prototype does today.
+
+| The officer's task | Before | After |
+|---|---|---|
+| Decide what to do first | Go through the pile or list and work out each due date | The dashboard lists overdue work first, then work due within 3 days, then the oldest |
+| Find missing documents | Compare the papers with the list by hand, for every application | The checklist marks missing and unchecked documents when the application is opened |
+| Compare declared income with the family's income | Add up the members' incomes by hand | The total is calculated and any difference is shown |
+| Understand what earlier officers did | Read through the notes in the file | All remarks and corrections are on one tab, and AI can summarise the record |
+| Return an incomplete application | The reason can be vague or get lost | A written reason is required, stays in the history, and the application moves to a separate "returned" list |
+| Know where an application is | Ask the person at the next desk | Status, current officer and due date are on every application |
+| Explain a decision later | Search for the file | A permanent history shows who did what, when and why |
+| See where time is lost | Count from registers | Reports show average days at each stage, including days spent waiting for the applicant |
+
+What does **not** change: officers still check every document and make every decision, and local enquiries, such as a Talathi's report, still happen outside this application.
+
+No time saving is claimed, because none has been measured. Section 10 explains how it would be.
 
 ## 2. Target Users
 
@@ -45,6 +73,14 @@ The exact designated authority must be configurable for the relevant district or
 ## 3. Government Service and Workflow
 
 Selected service: Maharashtra Income Certificate (उत्पन्न प्रमाणपत्र).
+
+```text
+Submitted → Tehsil Clerk → Awwal Karkun → Nayab Tahsildar → Approved or Rejected
+                 ↑               │                │
+                 └── Returned to the applicant ───┘   (each officer can return it, with a reason)
+```
+
+The 15-day limit comes from the audit report above. The three-officer chain is an assumption: the designated officer differs between districts, and the chain was not confirmed with an office.
 
 The prototype models the following departmental workflow:
 
@@ -250,6 +286,18 @@ Provide a complete application detail screen with:
 - Current officer actions.
 
 ### 5.5 AI Assistance
+
+**Where AI helps, and why there**
+
+| Stage | What the officer has to do | How AI helps | Why AI, and not only rules |
+|---|---|---|---|
+| Clerk | Judge whether the application is complete | Summarises the record, suggests what to compare, drafts the forwarding or return remark | Writing a clear remark in Marathi takes time; rules cannot write it |
+| Awwal Karkun | Check the clerk's work without repeating all of it | Summarises earlier remarks and corrections, and points to what is still open | The remarks are free text, which rules cannot summarise |
+| Nayab Tahsildar | Understand the whole file quickly before deciding | Summarises the record and what both officers wrote | Same reason; it offers no draft for approval or rejection |
+
+Missing documents, income differences and deadlines are found by **ordinary rules, not AI**, because they need an exact answer every time. They still work when the AI service does not.
+
+**How it works**
 
 The **AI assistance** tab of an application offers a review in the current language. Rule-based checks always run; when a Groq API key is configured, a language model adds a summary, a suggested next step, draft remarks and up to three further points. Each point shows whether it came from an automatic check or the AI, and the officer can mark it correct, not correct or ignored.
 
@@ -482,7 +530,7 @@ Create the following main entities:
 
 Add appropriate foreign keys, indexes, validation constraints and timestamps.
 
-## 8. Suggested API Endpoints
+## 8. API Endpoints
 
 ### Authentication
 
@@ -553,20 +601,50 @@ These are synthetic demonstration accounts only. Never use these credentials in 
 
 ## 10. Impact Measurement
 
-The application should make it possible to measure:
+### How it would be measured
 
-- Average and median processing time.
-- Percentage of applications processed within the notified deadline.
-- Average time spent at each verification stage.
-- Percentage of applications returned for correction.
-- First-submission document completeness.
-- Number of overdue applications.
-- AI finding precision based on officer verification.
-- Frequency of AI recommendations accepted or overridden.
+1. **Baseline (4 weeks).** In one tehsil office, record the measures below for income certificates handled the current way, from registers and existing portal dates. Time a sample of officers for the hands-on minutes.
+2. **Pilot (8 weeks).** The same office uses the application for new applications. Where possible, a similar office continues as before for comparison, because workload changes with the admission season.
+3. **Compare** the same measures, and ask officers what slowed them down.
 
-Do not claim actual productivity improvements without a pilot and measured baseline data.
+| Measure | Before | After | In Reports today |
+|---|---|---|---|
+| Decided within 15 days | Baseline | Pilot | Yes |
+| Average and median days to a decision | Baseline | Pilot | Yes |
+| Average days at each stage, and waiting for the applicant | Baseline | Pilot | Yes |
+| Returned for correction | Baseline | Pilot | Yes |
+| Complete at first submission | Baseline | Pilot | Yes |
+| Overdue now | Baseline | Pilot | Yes |
+| AI suggestions marked correct, or ignored | Not applicable | Pilot | Yes |
+| Hands-on minutes per application | Timed sample | Timed sample | No, needs observation |
+| Returned more than once | Baseline | Pilot | No, but the history contains it |
+
+**Main measure:** the share decided within 15 days. **It must not get worse:** the share of decisions later found to be wrong, checked by a senior officer on a sample. Faster but less careful work would be a failure.
+
+The Reports page of the demo shows calculated values from invented sample data. They are not evidence of impact.
+
+### Why it should work
+
+- **Overdue work is seen in time.** Sorting by deadline helps when applications are late because nobody noticed them.
+- **Fewer rounds of correction.** Gaps are visible at the clerk's first check, and a clear written reason tells the applicant what to bring. The audit found that most pending applications were waiting outside the department.
+- **Less repeated reading.** The second and third officers start from the earlier remarks and a summary.
+- **It fits the officer's language and routine:** Marathi by default, the existing order of officers, and usable on a phone.
+
+It would **not** help if the delay comes from too few officers, slow local enquiries or poor connectivity. Average days at each stage would show this early in a pilot.
 
 ## 11. Technical and Security Decisions
+
+| Decision | Why |
+|---|---|
+| The backend decides permissions, allowed actions, deadlines and counts | Hiding a button is not security, and every screen shows the same answer |
+| Append-only history, saved in the same transaction as each action | A decision can never exist without its record |
+| Version number on every application | A double click or a second tab cannot act twice |
+| Rules first, AI on top | Exact checks stay exact, and the tool works without the AI service |
+| The AI code cannot reach the database or workflow | It is unable to approve or change a record, whatever the model answers |
+| Statuses stored as language-neutral codes, with every text in two language files | A test fails if a Marathi or English text is missing |
+| SQLite with one backend process | Enough for a prototype and simple to run; PostgreSQL is the next step for real use |
+
+Rules followed throughout:
 
 - Use SQLite for assignment simplicity.
 - Use SQLAlchemy ORM.
