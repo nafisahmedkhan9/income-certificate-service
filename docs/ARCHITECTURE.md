@@ -279,7 +279,7 @@ src/
 
 | Risk | Mitigation |
 |---|---|
-| Render's free tier has no persistent disk, so SQLite data is lost on restart | Use a paid instance with a disk |
+| Render's free tier has no persistent disk, so SQLite data is lost on restart | Accepted by the owner for the demo; demo data is recreated at startup. README section 15 explains how to switch to a paid instance with a disk |
 | Evaluators share accounts and use up demo applications; seeded deadlines age | `reset-demo` command that rebuilds data with dates relative to today |
 | The Vercel rewrite may limit uploads or cookies | 4 MB limit; test the deployed proxy in Phase 9 |
 | Local Python is 3.14, but the stated minimum is 3.11 | Pin dependencies; use the same Python version on Render as in testing |

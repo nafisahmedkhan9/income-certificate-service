@@ -1,26 +1,24 @@
-# Render blueprint for the backend. A paid plan is required: free instances have no persistent
-# disk, so the SQLite database and uploads would be lost whenever the service restarts.
+# Render blueprint for the backend, on the free plan. Free instances have no persistent disk:
+# the SQLite database and uploads are lost on every restart, deploy or sleep (after 15 idle
+# minutes), and the demo data is recreated at startup. To keep data, see README.md section 15.
 services:
   - type: web
     name: sevasetu-api
     runtime: python
-    plan: starter
+    plan: free
+    region: singapore
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     # One process: SQLite has a single writer and login throttling is kept in memory.
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
-    disk:
-      name: data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.4
       - key: ENVIRONMENT
         value: production
       - key: DATA_DIR
-        value: /var/data
+        value: data # inside the backend folder; not persistent
       - key: SEED_DEMO_DATA
         value: "true"
       - key: JWT_SECRET

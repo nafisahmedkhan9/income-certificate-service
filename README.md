@@ -740,26 +740,43 @@ Recommended assignment deployment:
 
 - Frontend: Vercel.
 - Backend: Render.
-- Database: SQLite persistent disk on the backend host.
+- Database: SQLite on the backend host.
+
+### Known limitation: no persistent storage on the free plan
+
+This project asks for persistent storage, and the free Render plan used here **does not meet that requirement**. It has no persistent disk:
+
+- The service sleeps after 15 minutes without visitors, and the next visit takes about a minute to load.
+- On every sleep, restart or deploy, new applications, decisions, history and uploads are lost. The demo accounts and 16 sample applications are recreated at startup.
+
+To keep data, use a paid plan with a disk (about $7.25 a month in December 2026). In `render.yaml`, change `plan` to `starter`, set `DATA_DIR` to `/var/data`, add the block below next to `healthCheckPath`, and push:
+
+```yaml
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+```
+
+### Steps
 
 The repository contains `render.yaml` and `frontend/vercel.json`. The application has been tested locally with production settings, but **not yet deployed**.
 
 1. Push the repository to GitHub.
-2. In Render, create a Blueprint from the repository. It needs a paid plan, because free instances have no persistent disk and would lose the database on restart. Render asks for `ALLOWED_ORIGINS`; enter the planned Vercel address, such as `https://your-project.vercel.app`, without a trailing slash.
+2. In Render, create a Blueprint from the repository. Render asks for `ALLOWED_ORIGINS`; enter the planned Vercel address, such as `https://your-project.vercel.app`, without a trailing slash.
 3. Open `https://<your-backend>.onrender.com/api/health` and check that it reports `ok`.
 4. In `frontend/vercel.json`, replace `REPLACE-WITH-YOUR-BACKEND` with the Render service name, and push.
 5. In Vercel, import the repository with `frontend` as the root directory and Node.js 24. No environment variables are needed.
 6. If the final Vercel address differs, update `ALLOWED_ORIGINS` in Render. Otherwise every login is refused with `ORIGIN_NOT_ALLOWED`.
-7. Log in with all three accounts, upload a document, restart the Render service, and check that the upload is still there.
+7. Log in with all three accounts, upload a document, and complete the workflow. Then restart the Render service and check that the demo data is back and login works. With a disk, check instead that the upload is still there.
 
 The browser only talks to the Vercel address, which forwards `/api` to Render. This keeps the session cookie first-party.
 
-To refresh the demo data later, run `python -m app.cli reset-demo --yes` in the Render shell. It deletes everything, including history.
+To refresh the demo data, restart the service in Render. With a paid plan and a disk, run `python -m app.cli reset-demo --yes` in the Render shell instead. Both delete everything, including history.
 
 Important deployment requirements:
 
-- Configure persistent storage for the SQLite database.
-- Do not store the database on an ephemeral filesystem.
+- Configure persistent storage for the SQLite database, and do not store it on an ephemeral filesystem. **Not met on the free plan**; see the limitation above.
 - Configure CORS for the deployed frontend domain.
 - Configure environment variables securely.
 - Use HTTPS.

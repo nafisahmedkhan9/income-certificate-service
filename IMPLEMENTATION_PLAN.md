@@ -1210,8 +1210,8 @@ Postponed at the owner's request (2026-12-23): no AI provider account yet. Nothi
 - [x] Full test suites and production builds pass
 
 ## Phase 9 – Deployment and documentation
-- [ ] Owner creates the GitHub, Vercel and Render accounts and selects a Render plan with a disk
-- [x] Render configuration: disk, `DATA_DIR`, secrets, health check and one worker
+- [x] Owner creates the GitHub, Vercel and Render accounts and selects a Render plan (free, without a disk)
+- [x] Render configuration: free plan, `DATA_DIR`, secrets, health check and one worker
 - [x] Vercel configuration: `/api` rewrite, single-page fallback and security headers
 - [ ] Put the real backend address in `frontend/vercel.json`
 - [ ] Test on the public URL: cookies, uploads, all accounts, and data after a restart
