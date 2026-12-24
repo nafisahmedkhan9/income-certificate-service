@@ -20,7 +20,7 @@ A prototype for a hiring assignment: tehsil officers process Maharashtra income 
 | Phase | State |
 |---|---|
 | 0–5: design, backend, login, dashboard, applications, workflow | Done |
-| 6: AI assistance | Built and tested locally with Groq; **not yet pushed or enabled on the live site** |
+| 6: AI assistance | Done with Groq: live and tested in both languages |
 | 7: Marathi and English | Done, but a fluent speaker has not reviewed the Marathi |
 | 8: testing | Done |
 | 9: deployment | Done: live and tested, including a restart |
@@ -50,7 +50,6 @@ Also open:
 
 - Marathi review by a fluent speaker: `frontend/src/i18n/mr.json`.
 - The owner confirms the assumptions in section 10 of `docs/ARCHITECTURE.md`. Examples: 15 calendar days, the deadline keeps running while an application is returned, and all documents are checked again after resubmission.
-- Live AI: push, add `GROQ_API_KEY` in Render under Environment, then test on the public site.
 - The Groq key was shared in a chat. Suggest that the owner replaces it after the hiring review.
 
 ## Where things are

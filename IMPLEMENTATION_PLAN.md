@@ -1194,7 +1194,7 @@ Built on 2026-12-24 with Groq, after the owner supplied a key.
 - [x] Endpoints for generating, listing and feedback
 - [x] AI panel: provider, time, outdated flag, disclaimer and feedback controls
 - [x] Tests: fallback, invalid output, redaction, no record changes and no decisions
-- [ ] Add the key in Render and test AI assistance on the public site
+- [x] Add the key in Render and test AI assistance on the public site
 
 ## Phase 7 – Localization
 - [x] Complete both translation files, including errors and history
