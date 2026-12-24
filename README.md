@@ -760,12 +760,15 @@ To keep data, use a paid plan with a disk (about $7.25 a month in December 2026)
 
 ### Steps
 
-The repository contains `render.yaml` and `frontend/vercel.json`. The application has been tested locally with production settings, but **not yet deployed**.
+The repository contains `render.yaml` and `frontend/vercel.json`. The application is deployed:
+
+- Application: <https://sevasetu-income-certificate.vercel.app>
+- Backend health check: <https://sevasetu-api-k2rq.onrender.com/api/health>
 
 1. Push the repository to GitHub.
 2. In Render, create a Blueprint from the repository. Render asks for `ALLOWED_ORIGINS`; enter the planned Vercel address, such as `https://your-project.vercel.app`, without a trailing slash.
 3. Open `https://<your-backend>.onrender.com/api/health` and check that it reports `ok`.
-4. In `frontend/vercel.json`, replace `REPLACE-WITH-YOUR-BACKEND` with the Render service name, and push.
+4. In `frontend/vercel.json`, set the `/api` destination to your Render address, and push.
 5. In Vercel, import the repository with `frontend` as the root directory and Node.js 24. No environment variables are needed.
 6. If the final Vercel address differs, update `ALLOWED_ORIGINS` in Render. Otherwise every login is refused with `ORIGIN_NOT_ALLOWED`.
 7. Log in with all three accounts, upload a document, and complete the workflow. Then restart the Render service and check that the demo data is back and login works. With a disk, check instead that the upload is still there.

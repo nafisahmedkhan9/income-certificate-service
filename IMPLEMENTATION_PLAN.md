@@ -1213,8 +1213,9 @@ Postponed at the owner's request (2026-12-23): no AI provider account yet. Nothi
 - [x] Owner creates the GitHub, Vercel and Render accounts and selects a Render plan (free, without a disk)
 - [x] Render configuration: free plan, `DATA_DIR`, secrets, health check and one worker
 - [x] Vercel configuration: `/api` rewrite, single-page fallback and security headers
-- [ ] Put the real backend address in `frontend/vercel.json`
-- [ ] Test on the public URL: cookies, uploads, all accounts, and data after a restart
+- [x] Put the real backend address in `frontend/vercel.json`
+- [x] Test on the public URL: cookies, uploads, all accounts and the full workflow
+- [ ] Restart the Render service, then check that the demo data is back and login works
 - [x] Update README setup, structure and deployment
 - [x] Demo walkthrough
 - [ ] Complete the section 19 checklist

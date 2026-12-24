@@ -23,27 +23,28 @@ A prototype for a hiring assignment: tehsil officers process Maharashtra income 
 | 6: AI assistance | Postponed by the owner; no endpoints or screens, only unused database tables |
 | 7: Marathi and English | Done, but a fluent speaker has not reviewed the Marathi |
 | 8: testing | Done |
-| 9: deployment | Configuration and guide ready; **not deployed** |
+| 9: deployment | Live and tested; only the restart check remains |
 
 The code is on GitHub (`origin`, branch `main`). Last full test results, all passing on 2026-12-23: 187 backend, 36 frontend, 13 browser tests. The detailed checklist is section 20 of `IMPLEMENTATION_PLAN.md`.
 
-## Next: deployment
+## Deployment
 
-Follow section 15 of `README.md`. Step 1 (push to GitHub) is done.
+The setup steps are in section 15 of `README.md`.
 
 ### Hosting decision
 
 On 2026-12-24 the owner chose the **free** Render plan, and Vercel's free Hobby plan. `render.yaml` is set for it. Data is lost on each sleep (15 idle minutes), restart or deploy, and the demo data is recreated at startup. This does not meet the persistent storage requirement; section 15 of `README.md` says so and explains how to switch to a paid disk.
 
-### Steps
+### Live site
 
-1. Done: the owner has Render and Vercel accounts.
-2. Deploy the backend from `render.yaml` and check `/api/health`.
-3. Put the real backend address in `frontend/vercel.json` (currently `REPLACE-WITH-YOUR-BACKEND`), then deploy `frontend` to Vercel.
-4. Set `ALLOWED_ORIGINS` in Render to the exact Vercel address. If it is wrong, every login fails with `ORIGIN_NOT_ALLOWED`.
-5. Test the public site: all three accounts, an upload, the full workflow, and that after a Render restart the demo data is back and login works.
+- Frontend: https://sevasetu-income-certificate.vercel.app (Vercel, root directory `frontend`)
+- Backend: https://sevasetu-api-k2rq.onrender.com (Render; `ALLOWED_ORIGINS` is the Vercel address)
 
-Do not call deployment complete until step 5 has passed. Also check that login throttling sees each visitor's own address behind the Vercel and Render proxies; this has not been tested.
+Tested on 2026-12-24 on the public site: all three accounts, an upload, the full workflow, and all 13 browser tests.
+
+**Remaining:** restart the Render service, then check that the demo data is back and login works. Do not call deployment complete until this has passed.
+
+Login throttling works per visitor through Vercel. Known gap: someone calling the Render address directly can avoid it by sending a different `X-Forwarded-For` each time. The demo passwords are public, so this matters only for real use.
 
 Also open:
 
