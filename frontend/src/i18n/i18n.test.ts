@@ -82,6 +82,11 @@ describe('translations', () => {
       ['DocumentCategory', 'documentCategory'],
       ['VerificationStatus', 'verification'],
       ['EventAction', 'event'],
+      ['FallbackReason', 'ai.fallback'],
+      ['FindingType', 'ai.type'],
+      ['Severity', 'ai.severity'],
+      ['FeedbackDecision', 'ai.decision'],
+      ['FeedbackDecision', 'ai.rateAs'],
     ]
     for (const [name, prefix] of groups) {
       expect(values(name).length).toBeGreaterThan(2)
@@ -96,7 +101,7 @@ describe('translations', () => {
       'utils/errors.py',
       'middleware/origin.py',
       'api/health.py',
-      ...['access', 'auth', 'documents', 'workflow'].map((f) => `services/${f}.py`),
+      ...['access', 'ai_reviews', 'auth', 'documents', 'workflow'].map((f) => `services/${f}.py`),
     ]
     const codes = files.flatMap((f) =>
       [...python(f).matchAll(/"([A-Z]+(?:_[A-Z]+)+)"/g)].map((m) => m[1]!),

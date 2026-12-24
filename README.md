@@ -251,7 +251,15 @@ Provide a complete application detail screen with:
 
 ### 5.5 AI Assistance
 
-> **Not implemented yet.** This section describes the planned behaviour. The database tables exist, but there are no AI endpoints or screens.
+The **AI assistance** tab of an application offers a review in the current language. Rule-based checks always run; when a Groq API key is configured, a language model adds a summary, a suggested next step, draft remarks and up to three further points. Each point shows whether it came from an automatic check or the AI, and the officer can mark it correct, not correct or ignored.
+
+How it is kept safe:
+
+- AI code receives a redacted, read-only copy of the record. Names on record, addresses, reference numbers, long numbers and uploaded files are not sent. A name typed in another spelling or script inside free text would not be recognized, so use synthetic data only.
+- An answer is discarded, and the rule-based checks are shown instead, if it mentions approval, rejection, eligibility or authenticity, contains an amount that is not in the record, points to evidence that does not exist, or is in the wrong language.
+- The model can still misread or word something wrongly. The page says so, and officers must check every point.
+- Draft remarks can be inserted only when forwarding or returning an application. Approval and rejection remarks are always written by the officer.
+- An unchanged application is not sent twice. The free Groq account used here reported limits of 100 requests and 8,000 tokens in December 2026 (about 3 reviews a minute); beyond them, the rule-based checks are shown with an explanation.
 
 AI must assist officers, not replace their judgment.
 
@@ -368,7 +376,7 @@ The assignment must run without PostgreSQL, Redis, Docker or external database i
 
 ### AI
 
-- Gemini API as an optional AI provider.
+- Groq API as an optional AI provider, with the model `openai/gpt-oss-120b`. The original plan named Gemini; the owner chose Groq.
 - Rules-based fallback when the API key is unavailable.
 - A consistent AI service interface so providers can be changed later.
 
@@ -517,10 +525,11 @@ Add appropriate foreign keys, indexes, validation constraints and timestamps.
 - PUT `/api/documents/{id}/verify`
 - GET `/api/documents/{id}/file`
 
-### AI (planned, not implemented)
+### AI
 
 - POST `/api/applications/{id}/ai-assist`
 - GET `/api/applications/{id}/ai-reviews`
+- PUT `/api/ai-reviews/{id}/findings/{finding_id}/feedback`
 
 ### Administration
 
@@ -579,7 +588,7 @@ Do not claim actual productivity improvements without a pilot and measured basel
 
 ## 12. Local Setup
 
-**Current status:** the complete workflow works in Marathi and English. **AI assistance (section 5.5) is not implemented yet**, and the application is not deployed yet. Progress is tracked in section 20 of `IMPLEMENTATION_PLAN.md`; [docs/DEMO.md](docs/DEMO.md) is a guided tour.
+**Current status:** the complete workflow works in Marathi and English. AI assistance (section 5.5) works with or without an API key, and the application is deployed (section 15). Progress is tracked in section 20 of `IMPLEMENTATION_PLAN.md`; [docs/DEMO.md](docs/DEMO.md) is a guided tour.
 
 Requirements:
 - Python 3.11+
@@ -624,6 +633,8 @@ The first backend startup creates the SQLite database in `backend/data/`, applie
 
 Set `JWT_SECRET` in `.env` to stay logged in across backend restarts; `.env.example` shows how to generate one. It is required in production.
 
+For AI summaries, set `GROQ_API_KEY` in `backend/.env` ([create a key](https://console.groq.com/keys)) and restart the backend. `CHAT_MODEL` selects the model. Without a key, only the rule-based checks are shown.
+
 Run these from `backend` with the virtual environment active:
 
 ```bash
@@ -662,7 +673,7 @@ Backend:
 - Return and resubmission tests.
 - Approval and rejection tests.
 - Audit history tests.
-- AI fallback tests (planned, with the AI feature).
+- AI tests: rules, fallback, refused answers, redaction, and no changes to records. They use a stand-in and never call Groq.
 - Input validation tests.
 
 Frontend:
@@ -671,7 +682,7 @@ Frontend:
 - Dashboard loading.
 - Application search and filtering.
 - Application details.
-- AI assistance (planned).
+- AI assistance.
 - Officer actions.
 - History display.
 - Responsive layout.
@@ -766,12 +777,14 @@ The repository contains `render.yaml` and `frontend/vercel.json`. The applicatio
 - Backend health check: <https://sevasetu-api-k2rq.onrender.com/api/health>
 
 1. Push the repository to GitHub.
-2. In Render, create a Blueprint from the repository. Render asks for `ALLOWED_ORIGINS`; enter the planned Vercel address, such as `https://your-project.vercel.app`, without a trailing slash.
+2. In Render, create a Blueprint from the repository. Render asks for `GROQ_API_KEY`, which is optional, and `ALLOWED_ORIGINS`; enter the planned Vercel address, such as `https://your-project.vercel.app`, without a trailing slash.
 3. Open `https://<your-backend>.onrender.com/api/health` and check that it reports `ok`.
 4. In `frontend/vercel.json`, set the `/api` destination to your Render address, and push.
 5. In Vercel, import the repository with `frontend` as the root directory and Node.js 24. No environment variables are needed.
 6. If the final Vercel address differs, update `ALLOWED_ORIGINS` in Render. Otherwise every login is refused with `ORIGIN_NOT_ALLOWED`.
 7. Log in with all three accounts, upload a document, and complete the workflow. Then restart the Render service and check that the demo data is back and login works. With a disk, check instead that the upload is still there.
+
+If the Render service already exists, Render does not ask for a new secret: add `GROQ_API_KEY` under **Environment** yourself.
 
 The browser only talks to the Vercel address, which forwards `/api` to Render. This keeps the session cookie first-party.
 

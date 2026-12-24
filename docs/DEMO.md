@@ -1,6 +1,6 @@
 # Demo tour
 
-About 10 minutes. Start both servers as described in the README, then open http://localhost:5173. The login page has a button for each demo officer; the password is `Demo@12345`.
+About 12 minutes. Start both servers as described in the README, then open http://localhost:5173. The login page has a button for each demo officer; the password is `Demo@12345`.
 
 If applications have been used up or everything is overdue, run `python -m app.cli reset-demo --yes` in `backend`. It deletes all data and recreates it with dates relative to today.
 
@@ -33,4 +33,11 @@ The interface starts in Marathi. Switch to English at any time with the button i
 - **Reports:** each figure shows how many applications it is based on.
 - **Phone:** narrow the browser window. Actions stay at the bottom of the screen.
 
-AI assistance is not part of this version.
+## 5. AI assistance
+
+1. As the clerk, open **प्रकाश विठ्ठल मोरे** and choose the **AI assistance** tab, then **Get AI assistance**.
+2. The review notes the income difference and lists the documents still to be checked. Labels show which points are automatic checks and which are AI suggestions. Mark a point as correct, not correct or ignored.
+3. Choose **Forward** and **Insert AI draft**, edit the text, or cancel. The draft is not offered for approval or rejection.
+4. **History** shows the review and your ratings, separate from workflow decisions.
+
+If the AI model cannot be used, the page says why and shows the automatic checks only.

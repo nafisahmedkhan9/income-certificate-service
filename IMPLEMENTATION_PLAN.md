@@ -121,7 +121,7 @@ Use the following architecture:
                        |
                  AI Service Layer
                        |
-               Gemini API (Optional)
+                Groq API (Optional)
                        |
                Rules-Based Fallback
 ```
@@ -483,7 +483,7 @@ class AIReviewService:
 
 Implement:
 
-- Gemini integration as an optional provider.
+- Groq integration as an optional provider (originally Gemini).
 - Rules-based fallback.
 - Structured JSON output.
 - Error handling.
@@ -819,7 +819,7 @@ Create automated backend and frontend tests.
 ### AI tests
 
 - Rules-based fallback works.
-- Gemini unavailable does not break the workflow.
+- Groq unavailable does not break the workflow.
 - English response.
 - Marathi response.
 - Structured output validation.
@@ -997,7 +997,7 @@ The complete workflow works across all three officer accounts, including correct
 
 - Build AI service abstraction.
 - Implement rules-based fallback.
-- Implement optional Gemini integration.
+- Implement optional Groq integration.
 - Build stage-specific prompts.
 - Implement structured responses.
 - Save AI reviews.
@@ -1105,9 +1105,9 @@ Before declaring the assignment complete, verify:
 - [x] Approval works.
 - [x] Rejection works.
 - [x] Audit history is preserved.
-- [ ] AI fallback works.
-- [ ] Optional Gemini integration works.
-- [ ] AI cannot approve or reject.
+- [x] AI fallback works.
+- [x] Optional Groq integration works (replaces Gemini).
+- [x] AI cannot approve or reject.
 - [x] Marathi interface works.
 - [x] English interface works.
 - [x] Mobile interface works.
@@ -1115,7 +1115,7 @@ Before declaring the assignment complete, verify:
 - [x] Frontend tests pass.
 - [x] No broken navigation or inert buttons.
 - [x] Production build succeeds.
-- [ ] Deployment works.
+- [x] Deployment works.
 - [x] README is accurate.
 - [x] Demo credentials are documented.
 
@@ -1185,18 +1185,19 @@ Contracts are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/schema.s
 
 ## Phase 6 – AI assistance
 
-Postponed at the owner's request (2026-12-23): no AI provider account yet. Nothing in the interface refers to missing AI features. The rules-based part needs no account and can be built separately.
+Built on 2026-12-24 with Groq, after the owner supplied a key.
 
-- [ ] Provider interface, snapshot, redaction and response schema
-- [ ] Rules provider for all three stages, in both languages
-- [ ] Gemini provider; choose the model from current documentation
-- [ ] Output checks, timeout and fallback
-- [ ] Endpoints for generating, listing and feedback
-- [ ] AI panel: provider, time, outdated flag, disclaimer and feedback controls
-- [ ] Tests: fallback, invalid output, redaction, no record changes and no decisions
+- [x] Provider interface, snapshot, redaction and response schema
+- [x] Rules provider for all three stages, in both languages
+- [x] Groq provider; model chosen from those available to the account
+- [x] Output checks, timeout and fallback
+- [x] Endpoints for generating, listing and feedback
+- [x] AI panel: provider, time, outdated flag, disclaimer and feedback controls
+- [x] Tests: fallback, invalid output, redaction, no record changes and no decisions
+- [ ] Add the key in Render and test AI assistance on the public site
 
 ## Phase 7 – Localization
-- [x] Complete both translation files, including errors and history (AI labels follow with Phase 6)
+- [x] Complete both translation files, including errors and history
 - [x] Check for hardcoded strings
 - [x] Marathi input, search, dates and currency
 - [ ] Marathi review by a fluent speaker
@@ -1215,7 +1216,7 @@ Postponed at the owner's request (2026-12-23): no AI provider account yet. Nothi
 - [x] Vercel configuration: `/api` rewrite, single-page fallback and security headers
 - [x] Put the real backend address in `frontend/vercel.json`
 - [x] Test on the public URL: cookies, uploads, all accounts and the full workflow
-- [ ] Restart the Render service, then check that the demo data is back and login works
+- [x] Restart the Render service, then check that the demo data is back and login works
 - [x] Update README setup, structure and deployment
 - [x] Demo walkthrough
 - [ ] Complete the section 19 checklist

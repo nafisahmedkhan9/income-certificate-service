@@ -45,6 +45,12 @@ VERIFY_STATUSES = {
     Role.CLERK: (Status.CLERK_REVIEW,),
     Role.REVIEWER: (Status.REVIEWER_REVIEW,),
 }
+# Each officer may ask for AI assistance only while the application is at their own stage.
+AI_STATUSES = {
+    Role.CLERK: (Status.CLERK_REVIEW,),
+    Role.REVIEWER: (Status.REVIEWER_REVIEW,),
+    Role.OFFICER: (Status.FINAL_REVIEW,),
+}
 
 
 def workflow_actions(role: str, status: str) -> list[EventAction]:

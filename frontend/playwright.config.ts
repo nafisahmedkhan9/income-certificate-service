@@ -36,6 +36,7 @@ export default defineConfig({
         ENVIRONMENT: 'production',
         ALLOWED_ORIGINS: 'http://localhost:4173',
         SEED_DEMO_DATA: 'true',
+        GROQ_API_KEY: '', // tests use the rule-based checks and never call the provider
       },
     },
     {

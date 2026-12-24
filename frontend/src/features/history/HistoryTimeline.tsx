@@ -7,7 +7,7 @@ import { ErrorState, Loading } from '../../components/States'
 import { useFormat } from '../../hooks/useFormat'
 import type { FamilyMemberInput, HistoryEvent } from '../../types/api'
 
-const FILTERS = ['all', 'workflow', 'document', 'record'] as const
+const FILTERS = ['all', 'workflow', 'document', 'record', 'ai'] as const
 
 /** Every recorded event, oldest first. */
 export function HistoryTimeline({ applicationId }: { applicationId: number }) {
@@ -94,6 +94,16 @@ function EventDetails({ details }: { details: HistoryEvent['details'] }) {
     return (
       <p className="mt-1 text-sm text-amber-900">
         {t('history.missingAtStart', { items: categories(details.missing_categories) })}
+      </p>
+    )
+  }
+  if (typeof details.provider === 'string') {
+    return <p className="mt-1 text-sm">{t(`ai.provider.${details.provider}`)}</p>
+  }
+  if (typeof details.decision === 'string') {
+    return (
+      <p className="mt-1 text-sm">
+        {t(`ai.decision.${details.decision}`)}: {String(details.message)}
       </p>
     )
   }

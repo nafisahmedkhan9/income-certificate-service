@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 
 import { decide, login, openApplication, switchOfficer } from './helpers'
@@ -187,4 +188,29 @@ test('an expired session returns to the same page with the remarks kept', async 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('रेश्मा अशोक साळुंखे')
   await page.getByRole('button', { name: 'Forward' }).click()
   await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue('Remarks written before expiry')
+})
+
+test('AI assistance: ask, rate a point and use the draft', async ({ page }) => {
+  await login(page, 'clerk')
+  await openApplication(page, 'लक्ष्मी बाळू गायकवाड', 'AI assistance')
+  const panel = page.getByRole('tabpanel')
+  await panel.getByRole('button', { name: 'Get AI assistance' }).click()
+  await expect(panel).toContainText('The AI model is not set up.')
+  await expect(panel).toContainText('The final decision rests with the authorized officer.')
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+
+  const correct = panel.getByRole('button', { name: 'Correct', exact: true }).first()
+  await correct.click()
+  await expect(correct).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('With Clerk')).toBeVisible() // the application did not move
+
+  await page.getByRole('group', { name: 'Actions' }).getByRole('button', { name: 'Forward' }).click()
+  await page.getByRole('button', { name: 'Insert AI draft' }).click()
+  await expect(page.getByRole('dialog').getByRole('textbox')).toHaveValue(/document categories checked/)
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('tab', { name: 'History' }).click()
+  await page.getByLabel('Show').selectOption('ai')
+  await expect(page.getByRole('tabpanel').getByRole('listitem')).toHaveCount(2)
 })

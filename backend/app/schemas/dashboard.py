@@ -43,3 +43,5 @@ class ReportMetrics(BaseModel):
     returned_percent: Metric
     complete_at_first_submission_percent: Metric
     currently_overdue: int
+    ai_findings_confirmed_percent: Metric
+    ai_findings_ignored_percent: Metric

@@ -200,7 +200,8 @@
     "edit": "Correct application data",
     "notYours": "You can read this application. Only the assigned officer can act on it.",
     "corrections": "Correction history",
-    "resubmittedOn": "Resubmitted {{date}}"
+    "resubmittedOn": "Resubmitted {{date}}",
+    "ai": "AI assistance"
   },
   "documentCategory": {
     "identity_proof": "Identity proof",
@@ -308,6 +309,67 @@
       "reject": "The application was rejected."
     }
   },
+  "ai": {
+    "intro": "AI assistance summarises the recorded information and points out what to check. It cannot approve, reject or change an application.",
+    "ask": "Get AI assistance",
+    "askAgain": "Ask again",
+    "working": "Preparing, up to 15 seconds…",
+    "empty": "There is no AI review in this language yet.",
+    "notYours": "Only the assigned officer can ask for one.",
+    "outdated": "The application changed after this review. Some points may no longer apply.",
+    "summary": "Summary",
+    "nextStep": "Suggested next step",
+    "findings": "Points to check",
+    "noFindings": "No points were found.",
+    "evidence": "See",
+    "remark": "Officer remark {{number}}",
+    "correction": "Correction {{number}}",
+    "draft": "Draft remarks",
+    "draftHint": "You can insert this draft when forwarding or returning the application. Check and edit it first.",
+    "useDraft": "Insert AI draft",
+    "checkDraft": "This text was drafted automatically. Check and edit it before sending.",
+    "limitations": "Limitations",
+    "rate": "Your view of this point",
+    "rated": "Officer's view",
+    "rateAs": {
+      "accepted": "Correct",
+      "ignored": "Ignore",
+      "overridden": "Not correct"
+    },
+    "decision": {
+      "accepted": "Correct",
+      "ignored": "Ignored",
+      "overridden": "Not correct"
+    },
+    "source": {
+      "rules": "Automatic check",
+      "ai": "AI suggestion"
+    },
+    "provider": {
+      "groq": "Written by an AI model, with automatic checks",
+      "rules": "Automatic checks only"
+    },
+    "severity": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High"
+    },
+    "type": {
+      "missing_information": "Missing information",
+      "missing_document": "Missing document",
+      "possible_inconsistency": "Possible inconsistency",
+      "unresolved_observation": "Open observation",
+      "verification_point": "To verify"
+    },
+    "fallback": {
+      "not_configured": "The AI model is not set up. This review contains the automatic checks only.",
+      "timeout": "The AI model did not answer in time. This review contains the automatic checks only.",
+      "rate_limited": "The AI model's usage limit has been reached. This review contains the automatic checks only. Try again later.",
+      "provider_error": "The AI model is not available. This review contains the automatic checks only.",
+      "invalid_output": "The AI model's answer could not be used. This review contains the automatic checks only.",
+      "unsafe_output": "The AI model's answer was discarded because it went beyond advice. This review contains the automatic checks only."
+    }
+  },
   "form": {
     "registerTitle": "Register application",
     "registerHint": "Enter an application received through an existing service channel. Use synthetic data only.",
@@ -338,7 +400,8 @@
     "changedFrom": "Before",
     "changedTo": "After",
     "changes": "Changed data",
-    "statusChange": "{{from}} → {{to}}"
+    "statusChange": "{{from}} → {{to}}",
+    "ai": "AI assistance"
   },
   "event": {
     "submit": "Application submitted",
@@ -378,7 +441,12 @@
     "noData": "No data",
     "measure": "Measure",
     "value": "Value",
-    "basis": "Based on"
+    "basis": "Based on",
+    "ai": "AI assistance",
+    "aiConfirmed": "AI suggestions marked correct",
+    "aiIgnored": "AI suggestions ignored",
+    "findings_one": "from {{number}} suggestion",
+    "findings_other": "from {{number}} suggestions"
   },
   "notFound": {
     "title": "Page not found",

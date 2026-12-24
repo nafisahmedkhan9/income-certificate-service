@@ -87,6 +87,13 @@ function sections(r: ReportMetrics): [string, Row[]][] {
         ['complete', r.complete_at_first_submission_percent, 'percent'],
       ],
     ],
+    [
+      'ai',
+      [
+        ['aiConfirmed', r.ai_findings_confirmed_percent, 'percent'],
+        ['aiIgnored', r.ai_findings_ignored_percent, 'percent'],
+      ],
+    ],
   ]
 }
 
@@ -118,7 +125,10 @@ function MetricTable({ title, rows }: { title: string; rows: Row[] }) {
                 {metric.value === null ? t('reports.noData') : show(metric.value, unit)}
               </td>
               <td className="hidden w-48 text-right text-sm text-muted sm:table-cell">
-                {format.count('reports.sample', metric.sample_size)}
+                {format.count(
+                  label.startsWith('ai') ? 'reports.findings' : 'reports.sample',
+                  metric.sample_size,
+                )}
               </td>
             </tr>
           ))}

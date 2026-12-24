@@ -5,7 +5,8 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import admin, applications, auth, dashboard, documents, health
+from app.ai.groq import GroqProvider
+from app.api import admin, ai, applications, auth, dashboard, documents, health
 from app.config import Settings, get_settings
 from app.database import Database
 from app.middleware.body_limit import BodyLimitMiddleware
@@ -31,9 +32,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     database = Database(settings.database_path)
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         bootstrap.initialize(database, settings)
         yield
+        if app.state.ai_provider:
+            app.state.ai_provider.close()
         database.dispose()
 
     app = FastAPI(
@@ -42,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.database = database
     app.state.login_throttle = LoginThrottle()
+    app.state.ai_provider = GroqProvider.from_settings(settings)
 
     register_error_handlers(app)
     app.add_middleware(BodyLimitMiddleware, max_bytes=MAX_FILE_BYTES + 64 * 1024)
@@ -55,7 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     api = APIRouter(prefix="/api")
-    for module in (health, auth, dashboard, applications, documents, admin):
+    for module in (health, auth, dashboard, applications, documents, ai, admin):
         api.include_router(module.router)
     app.include_router(api)
     return app

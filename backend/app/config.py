@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     seed_demo_data: bool = True
     allowed_origins: str = "http://localhost:5173"
+    # Optional. Without a key, AI assistance uses only the rule-based checks.
+    groq_api_key: str = Field(default="", repr=False)
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    chat_model: str = "openai/gpt-oss-120b"
 
     @model_validator(mode="after")
     def _resolve(self) -> Self:

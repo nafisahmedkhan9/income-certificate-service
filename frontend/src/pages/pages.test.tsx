@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import i18n from '../i18n'
 import { detail, failure, open, serve, summary, user } from '../test/fixtures'
 import { server } from '../test/server'
-import type { AllowedAction, ChecklistItem, HistoryEvent } from '../types/api'
+import type { AIReview, AllowedAction, ChecklistItem, HistoryEvent } from '../types/api'
 
 const DASHBOARD = {
   '/dashboard/summary': {
@@ -274,4 +274,105 @@ it('shows the history with statuses, remarks and changed data', async () => {
   expect(first).toHaveTextContent('Income proof is unclear')
   expect(second).toHaveTextContent('Before: ₹95,000')
   expect(second).toHaveTextContent('After: ₹2,15,000')
+})
+
+describe('AI assistance', () => {
+  const review: AIReview = {
+    id: 3,
+    application_id: 7,
+    officer: { id: 1, name: 'Asha Kamble', name_mr: 'आशा कांबळे', role: 'clerk' },
+    stage: 'clerk_review',
+    language: 'mr',
+    provider: 'groq',
+    model: 'test-model',
+    fallback_reason: null,
+    outdated: false,
+    created_at: '2026-12-10T06:00:00Z',
+    summary: 'अर्जाचा सारांश.',
+    findings: [
+      {
+        id: 'a1',
+        source: 'ai',
+        type: 'verification_point',
+        severity: 'high',
+        message: 'उत्पन्नाचा स्रोत तपासा.',
+        evidence_reference: 'document:income_proof',
+        recommendation: 'पुरावा पहा.',
+        feedback: null,
+      },
+    ],
+    suggested_next_step: 'पुरावे पडताळा.',
+    draft_remarks: 'कागदपत्रांची तपासणी सुरू आहे.',
+    limitations: ['फाइल वाचलेल्या नाहीत.'],
+    disclaimer: 'अंतिम निर्णय अधिकाऱ्यांचा.',
+  }
+
+  function openPanel(reviews: AIReview[], allowed_actions: AllowedAction[] = ['forward', 'use_ai']) {
+    serve({
+      '/auth/me': user('clerk'),
+      '/applications/7': detail({ allowed_actions }),
+      '/applications/7/ai-reviews': reviews,
+    })
+    return open('/applications/7?tab=ai')
+  }
+
+  it('asks in the current language, then shows the review with its source and limits', async () => {
+    const sent: unknown[] = []
+    server.use(
+      http.post('*/api/applications/7/ai-assist', async ({ request }) => {
+        sent.push(await request.json())
+        serve({ '/applications/7/ai-reviews': [review] })
+        return HttpResponse.json(review)
+      }),
+    )
+    openPanel([])
+    await userEvent.click(await screen.findByRole('button', { name: 'AI साहाय्य घ्या' }))
+    expect(await screen.findByText('अर्जाचा सारांश.')).toBeInTheDocument()
+    expect(sent).toEqual([{ language: 'mr' }])
+    const panel = screen.getByRole('tabpanel')
+    for (const text of ['AI सूचना', 'संदर्भ: उत्पन्नाचा पुरावा', review.disclaimer]) {
+      expect(panel).toHaveTextContent(text)
+    }
+    expect(screen.queryByRole('button', { name: 'पुन्हा विचारा' })).not.toBeInTheDocument()
+  })
+
+  it('explains a fallback and an outdated review', async () => {
+    openPanel([{ ...review, provider: 'rules', fallback_reason: 'rate_limited', outdated: true }])
+    expect(await screen.findByText(/वापर मर्यादा संपली/)).toBeInTheDocument()
+    expect(screen.getByText(/अर्जात बदल झाला आहे/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'पुन्हा विचारा' })).toBeInTheDocument()
+  })
+
+  it('records the view of the officer', async () => {
+    const sent: unknown[] = []
+    server.use(
+      http.put('*/api/ai-reviews/3/findings/a1/feedback', async ({ request }) => {
+        sent.push(await request.json())
+        return HttpResponse.json({})
+      }),
+    )
+    openPanel([review])
+    await userEvent.click(await screen.findByRole('button', { name: 'बरोबर नाही' }))
+    await waitFor(() => expect(sent).toEqual([{ decision: 'overridden' }]))
+  })
+
+  it('is read-only for other officers', async () => {
+    openPanel([review], [])
+    expect(await screen.findByText('अर्जाचा सारांश.')).toBeInTheDocument()
+    expect(within(screen.getByRole('tabpanel')).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('offers the draft for forwarding but never for a final decision', async () => {
+    openPanel([review], ['forward', 'approve', 'reject', 'use_ai'])
+    await userEvent.click(await screen.findByRole('button', { name: 'पुढे पाठवा' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'AI मसुदा वापरा' }))
+    expect(screen.getByRole('textbox')).toHaveValue(review.draft_remarks)
+    expect(screen.getByRole('dialog')).toHaveTextContent('पाठवण्यापूर्वी तपासून दुरुस्त करा')
+    await userEvent.click(screen.getByRole('button', { name: 'रद्द करा' }))
+    for (const name of ['मंजूर करा', 'नामंजूर करा']) {
+      await userEvent.click(screen.getByRole('button', { name }))
+      expect(screen.queryByRole('button', { name: 'AI मसुदा वापरा' })).not.toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'रद्द करा' }))
+    }
+  })
 })

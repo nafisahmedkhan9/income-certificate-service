@@ -12,7 +12,7 @@ A prototype for a hiring assignment: tehsil officers process Maharashtra income 
 `PROMPT.md` holds six prompts to be worked through in order, following `README.md` (requirements) and `IMPLEMENTATION_PLAN.md` (phases). The owner then asked to:
 
 - Finish the whole project according to the plan, making reasonable assumptions instead of stopping to ask.
-- **Leave AI (Phase 6) aside**, because there is no AI provider account.
+- Leave AI (Phase 6) aside at first. On 2026-12-24 the owner supplied a Groq key and asked for AI with `openai/gpt-oss-120b`; the other open points (persistent storage, Marathi review, assumptions) may be ignored.
 - Save these notes, so that anyone opening the folder knows what was done and asked. The owner will come back for help with deployment.
 
 ## Status
@@ -20,12 +20,12 @@ A prototype for a hiring assignment: tehsil officers process Maharashtra income 
 | Phase | State |
 |---|---|
 | 0–5: design, backend, login, dashboard, applications, workflow | Done |
-| 6: AI assistance | Postponed by the owner; no endpoints or screens, only unused database tables |
+| 6: AI assistance | Built and tested locally with Groq; **not yet pushed or enabled on the live site** |
 | 7: Marathi and English | Done, but a fluent speaker has not reviewed the Marathi |
 | 8: testing | Done |
-| 9: deployment | Live and tested; only the restart check remains |
+| 9: deployment | Done: live and tested, including a restart |
 
-The code is on GitHub (`origin`, branch `main`). Last full test results, all passing on 2026-12-23: 187 backend, 36 frontend, 13 browser tests. The detailed checklist is section 20 of `IMPLEMENTATION_PLAN.md`.
+The code is on GitHub (`origin`, branch `main`). Last full test results, all passing on 2026-12-24: 245 backend, 41 frontend, 14 browser tests. The detailed checklist is section 20 of `IMPLEMENTATION_PLAN.md`.
 
 ## Deployment
 
@@ -42,7 +42,7 @@ On 2026-12-24 the owner chose the **free** Render plan, and Vercel's free Hobby 
 
 Tested on 2026-12-24 on the public site: all three accounts, an upload, the full workflow, and all 13 browser tests.
 
-**Remaining:** restart the Render service, then check that the demo data is back and login works. Do not call deployment complete until this has passed.
+After a Render restart the same day, the 16 sample applications were back and all three accounts could log in. One login returned a 502 shortly after the restart; it did not recur in 20 more logins, and the cause was not confirmed. If it returns, check the Render logs.
 
 Login throttling works per visitor through Vercel. Known gap: someone calling the Render address directly can avoid it by sending a different `X-Forwarded-For` each time. The demo passwords are public, so this matters only for real use.
 
@@ -50,7 +50,8 @@ Also open:
 
 - Marathi review by a fluent speaker: `frontend/src/i18n/mr.json`.
 - The owner confirms the assumptions in section 10 of `docs/ARCHITECTURE.md`. Examples: 15 calendar days, the deadline keeps running while an application is returned, and all documents are checked again after resubmission.
-- AI, when wanted. The rules-based part needs no account; only Gemini does.
+- Live AI: push, add `GROQ_API_KEY` in Render under Environment, then test on the public site.
+- The Groq key was shared in a chat. Suggest that the owner replaces it after the hiring review.
 
 ## Where things are
 
@@ -60,6 +61,7 @@ Also open:
 | `docs/schema.sql` | Database schema |
 | `docs/DEMO.md` | 10-minute guided tour |
 | `backend/app/` | FastAPI: `api` (routes) → `services` (rules, commits) → `repositories` (queries) |
+| `backend/app/ai/`, `services/ai_reviews.py` | AI assistance: rules, Groq, output checks |
 | `backend/app/services/workflow.py`, `workflow_rules.py` | The workflow |
 | `frontend/src/` | React: `pages`, `features`, `components`, `api`, `i18n` |
 | `frontend/e2e/` | Browser tests |
@@ -95,6 +97,7 @@ Run the browser tests on their own. Alongside the other suites they overload the
 - Every visible text needs a key in both `en.json` and `mr.json`; tests enforce this.
 - In dialogs, use `await mutateAsync(...)`, not callbacks passed to `mutate()`. Those are skipped when the dialog disappears first, which once hid the confirmation message.
 - Run one backend process only: SQLite has a single writer, and login throttling is kept in memory.
-- AI, if added, may only advise. It must never approve, reject or change records.
+- AI may only advise. It must never approve, reject or change records. `app/ai` must not import the database, repositories or workflow; see section 7 of `docs/ARCHITECTURE.md`.
+- After changing AI prompts, read real answers in both languages. The mocked tests cannot show whether the model states facts correctly.
 - Synthetic data only. Never commit `.env` files, databases or keys.
 - Commit or push only when the owner asks.

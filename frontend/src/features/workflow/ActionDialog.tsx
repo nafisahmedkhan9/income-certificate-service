@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAIReviews } from '../../api/ai'
 import { useRefreshApplications, useWorkflow, type WorkflowRequest } from '../../api/applications'
 import { ApiError } from '../../api/client'
 import { Button } from '../../components/Button'
@@ -26,7 +27,7 @@ export function ActionDialog({
   action: DialogAction
   onClose: () => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const format = useFormat()
   const toast = useToast()
   const errorText = useErrorText()
@@ -43,10 +44,22 @@ export function ActionDialog({
   const unresolved = continues
     ? application.checklist.filter((item) => item.required && item.state !== 'resolved')
     : []
+  // Decisions that close the application are always written by the officer alone.
+  const mayUseDraft =
+    (action === 'forward' || action === 'return') && application.allowed_actions.includes('use_ai')
+  const reviews = useAIReviews(application.id, mayUseDraft)
+  const draft = mayUseDraft
+    ? reviews.data?.find((r) => r.language === i18n.language && !r.outdated)?.draft_remarks
+    : undefined
   const tooShort = needsText && [...text.trim()].length < MIN_REMARKS
   const unconfirmed = unresolved.length > 0 && !acknowledged
   const effect =
     action === 'forward' ? `forward_${application.stage}` : action
+
+  function change(value: string) {
+    setText(value)
+    writeDraft(draftKey, value)
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -112,10 +125,7 @@ export function ActionDialog({
             hint={t('workflow.remarksHint')}
             value={text}
             maxLength={2000}
-            onChange={(event) => {
-              setText(event.target.value)
-              writeDraft(draftKey, event.target.value)
-            }}
+            onChange={(event) => change(event.target.value)}
             error={
               showErrors && tooShort
                 ? t('validation.too_short', { number: format.number(MIN_REMARKS) })
@@ -123,6 +133,12 @@ export function ActionDialog({
             }
           />
         )}
+        {draft && text === '' && (
+          <Button variant="secondary" onClick={() => change(draft)}>
+            {t('ai.useDraft')}
+          </Button>
+        )}
+        {draft && text === draft && <p className="text-sm">{t('ai.checkDraft')}</p>}
         {workflow.isError && (
           <div role="alert">
             <Notice tone="red">{errorText(workflow.error)}</Notice>

@@ -92,6 +92,7 @@ class AllowedAction(StrEnum):
     EDIT = "edit"
     UPLOAD_DOCUMENT = "upload_document"
     VERIFY_DOCUMENT = "verify_document"
+    USE_AI = "use_ai"
 
 
 # Requests

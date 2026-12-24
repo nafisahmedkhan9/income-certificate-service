@@ -2,7 +2,7 @@ import { CircleCheck, CircleX, Clock, TriangleAlert, Undo2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { ChecklistItem, Priority, Status, VerificationStatus } from '../types/api'
+import type { ChecklistItem, Priority, Severity, Status, VerificationStatus } from '../types/api'
 
 const TONES = {
   neutral: 'border-line bg-paper text-ink',
@@ -64,6 +64,12 @@ export function VerificationBadge({ status }: { status: VerificationStatus }) {
     not_applicable: 'neutral',
   }[status] as Tone
   return <Badge tone={tone}>{t(`verification.${status}`)}</Badge>
+}
+
+export function SeverityBadge({ severity }: { severity: Severity }) {
+  const { t } = useTranslation()
+  const tone = { low: 'neutral', medium: 'amber', high: 'red' }[severity] as Tone
+  return <Badge tone={tone}>{t(`ai.severity.${severity}`)}</Badge>
 }
 
 export function ChecklistBadge({ state }: { state: ChecklistItem['state'] }) {

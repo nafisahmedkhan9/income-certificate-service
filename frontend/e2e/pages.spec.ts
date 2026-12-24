@@ -14,6 +14,7 @@ const PAGES = [
   '/applications/15',
   '/applications/15?tab=applicant',
   '/applications/12?tab=documents',
+  '/applications/15?tab=ai',
   '/applications/15?tab=remarks',
   '/applications/15?tab=history',
   '/applications/12/resubmit',

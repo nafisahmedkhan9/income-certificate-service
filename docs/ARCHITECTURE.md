@@ -1,6 +1,6 @@
 # SevaSetu AI: Architecture and Contracts
 
-Status: design finalized 2026-12-23. Everything here is implemented except AI assistance (section 7 and the AI endpoints), which is postponed at the owner's request, and the public deployment.
+Status: design finalized 2026-12-23. Everything here is implemented. AI assistance was added on 2026-12-24 with Groq instead of Gemini.
 Where this document differs from README.md or IMPLEMENTATION_PLAN.md, this document wins; section 9 lists each difference.
 Reference schema: [schema.sql](schema.sql).
 
@@ -10,7 +10,7 @@ Reference schema: [schema.sql](schema.sql).
 Browser -- same-origin /api --> Vite proxy (dev) or Vercel rewrite (prod) --> FastAPI, single worker
 routers -> services -> repositories -> SQLAlchemy -> SQLite (WAL)
               |-> workflow engine (pure transition table + transactional service)
-              |-> AI service -> rules provider | Gemini provider (optional)
+              |-> AI service -> rules, extended by Groq (optional)
               |-> file storage (DATA_DIR/uploads)
 ```
 
@@ -192,25 +192,31 @@ The JWT is in an HttpOnly, SameSite=Lax cookie (Secure in production), valid for
 
 ## 7. AI assistance
 
-```python
-class AIReviewService:
-    def analyze_application(self, application_id: int, officer_role: str, language: str) -> AIReviewResult: ...
+`app/ai` has no access to the database or the workflow. `app/services/ai_reviews.py` connects it to the application.
 
-class AIProvider(Protocol):
-    def generate(self, snapshot: RedactedSnapshot, stage: Stage, language: Language) -> AIResponse: ...
-```
+| Module | Purpose |
+|---|---|
+| `snapshot.py` | Immutable, redacted copy of an application |
+| `rules.py` | Rule-based review, always produced |
+| `prompts.py` | Instructions by stage and language, and the response schema |
+| `groq.py` | Calls Groq and adds its answer to the rule-based review |
+| `checks.py` | Refuses unusable or unsafe answers |
+| `texts.py`, `labels.py` | Wording in both languages; `labels.py` matches the interface |
 
-- **Flow:** load a snapshot, release the database, call the provider, validate, then save the review and its event. No write lock is held during the network call.
-- **No decision power:** providers receive an immutable snapshot, with no database session or workflow service.
-- **Redaction:** Gemini receives incomes, categories, document types and statuses, and scrubbed remarks. Names become labels such as "Member 1"; address and reference number are omitted; long digit sequences are masked.
-- **Fallback:** a missing key, timeout (15 s), provider error, or invalid output uses the rules provider. The stored provider is `rules`, with the reason, and the UI shows it.
-- **Output checks:** the response must match the schema; evidence references must exist in the snapshot; text that approves, rejects or states eligibility is refused.
-- **Response:** `summary`, `findings[]`, `suggested_next_step`, `limitations[]`, `disclaimer`. Each finding has `id`, `type`, `severity` (low, medium, high), `message`, `evidence_reference`, `recommendation`.
+- **Flow:** load a snapshot, release the database, call the provider, validate, then save the review and its event. No write lock is held during the network call. If the application has left the officer's stage meanwhile, nothing is saved.
+- **No decision power:** AI code receives a snapshot, with no database session or workflow service. The stored review has no field for a decision.
+- **Redaction:** Groq receives incomes, categories, relationships, occupations, document types and statuses, and scrubbed remarks. Address and reference number are omitted. In free text, recorded names and places, email addresses and numbers of 8 or more digits are masked. Other spellings or scripts of a name are not recognized.
+- **Rules first:** rule-based findings always stay. The model adds a summary, a next step, draft remarks and up to 3 findings. Its findings about a document that is missing or not yet checked are dropped, because the rules describe those states exactly.
+- **Fallback:** a missing key, timeout (15 s), usage limit, provider error, or refused answer leaves the rule-based review. The reason is stored and shown.
+- **Output checks:** the response must match the schema; evidence references must exist; amounts of 1,000 or more must be in the record; the language must be right; words for approval, rejection, eligibility or authenticity are refused. The word check is deliberately blunt and also refuses some harmless sentences.
+- **Response:** `summary`, `findings[]`, `suggested_next_step`, `draft_remarks`, `limitations[]`, `disclaimer`. Each finding has `id`, `source` (rules, ai), `type`, `severity` (low, medium, high), `message`, `evidence_reference`, `recommendation`.
 - **Finding types:** `missing_information`, `missing_document`, `possible_inconsistency`, `unresolved_observation`, `verification_point`. The first two describe absence; `possible_inconsistency` always needs officer confirmation.
-- **Rules checks:** required categories, incomplete fields, family income sum against declared income, family member count against family size, documents marked invalid or needing clarification, previous correction reasons, and incomes without a source.
+- **Rules checks:** required categories, documents marked invalid, needing clarification or not checked, family income sum against declared income, zero income, family member count against family size, incomes without a source, missing purpose details, the latest correction reason, and the deadline.
 - **Language:** each review is stored in the language requested. The UI shows the latest review in the current language, or offers to generate one, and flags reviews made before the application last changed.
-- **Precision metric:** accepted / (accepted + overridden). Ignored findings are reported separately.
-- The model is set by `GEMINI_MODEL`. Google retires Flash models often, so choose the default from its live documentation in Phase 6.
+- **Reuse:** asking again about an unchanged application returns the saved review, unless it was a fallback.
+- **Draft remarks** can be inserted when forwarding or returning, never when approving or rejecting.
+- **Precision metric:** accepted / (accepted + overridden), for the model's findings only. Ignored findings are reported separately.
+- **Settings:** `GROQ_API_KEY`, `GROQ_BASE_URL`, `CHAT_MODEL`. The key is never logged or returned.
 
 ## 8. Frontend
 
@@ -219,7 +225,7 @@ src/
   api/         client (cookies, error codes), one module per resource, query keys
   components/  Button, Field, StatusBadge, PriorityBadge, DataTable, ConfirmDialog, EmptyState, ErrorState
   context/     AuthContext, ToastContext
-  features/    applications, documents, workflow, history
+  features/    ai, applications, documents, workflow, history
   i18n/        index.ts, en.json, mr.json
   layouts/     AppLayout (sidebar; drawer on mobile), AuthLayout
   pages/  hooks/  types/  utils/
@@ -232,7 +238,7 @@ src/
 | `/applications` | All applications |
 | `/queue/pending`, `/queue/returned`, `/queue/completed` | The same list with preset filters |
 | `/applications/new` | Register (clerk only) |
-| `/applications/:id` | Detail tabs: overview, applicant and family, documents, remarks, history |
+| `/applications/:id` | Detail tabs: overview, applicant and family, documents, AI assistance, remarks, history |
 | `/applications/:id/edit`, `/applications/:id/resubmit` | Correct data; record a resubmission |
 | `/reports` | Metrics |
 
@@ -264,6 +270,7 @@ src/
 | 15 | Marathi product name varies (सेतू सेवा) | "SevaSetu AI / सेवासेतू AI" |
 | 16 | Localization is Phase 7, but strings may not be hardcoded | i18n is set up in Phase 3; Phase 7 completes and reviews it |
 | 17 | The plan suggests an async AI interface | Synchronous, matching the database layer; FastAPI runs it in a thread |
+| 18 | The plan names Gemini | Groq, chosen by the owner. The model extends the rule-based review instead of replacing it |
 
 ## 10. Assumptions to confirm
 
@@ -283,6 +290,7 @@ src/
 | Evaluators share accounts and use up demo applications; seeded deadlines age | `reset-demo` command that rebuilds data with dates relative to today |
 | The Vercel rewrite may limit uploads or cookies | 4 MB limit; test the deployed proxy in Phase 9 |
 | Local Python is 3.14, but the stated minimum is 3.11 | Pin dependencies; use the same Python version on Render as in testing |
-| Gemini may store requests by default on some plans | Synthetic data plus redaction; review the terms in Phase 6 |
+| An AI provider may keep requests | Synthetic data plus redaction. Groq's retention terms were not reviewed; do so before any real use |
+| The AI model misreads a record | Rule-based findings always shown; output checks; every point labelled and rated by officers |
 
-Sources: [Latur RTS list](https://latur.gov.in/right-to-service-act/), [Jalgaon RTS list](https://jalgaon.gov.in/?p=29610), [Render free tier](https://render.com/docs/free), [Render disks](https://render.com/docs/disks), [Gemini deprecations](https://ai.google.dev/gemini-api/docs/deprecations). These were read as search summaries, not in full.
+Sources: [Latur RTS list](https://latur.gov.in/right-to-service-act/), [Jalgaon RTS list](https://jalgaon.gov.in/?p=29610), [Render free tier](https://render.com/docs/free), [Render disks](https://render.com/docs/disks). These were read as search summaries, not in full.

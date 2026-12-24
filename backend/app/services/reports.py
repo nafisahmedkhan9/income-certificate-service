@@ -7,7 +7,8 @@ from statistics import mean, median
 
 from sqlalchemy.orm import Session
 
-from app.models.enums import CLOSED_STATUSES, EventAction, EventCategory, Status
+from app.models.enums import CLOSED_STATUSES, EventAction, EventCategory, FeedbackDecision, Status
+from app.repositories import ai_reviews
 from app.repositories import applications as repo
 from app.schemas.applications import STAGE_OF, Stage
 from app.schemas.dashboard import Metric, ReportMetrics, StageDurations
@@ -52,6 +53,7 @@ def metrics(db: Session, start: datetime | None, before: datetime | None) -> Rep
         for stage, days in spent.items():
             stage_days[stage].append(days)
 
+    decisions = ai_reviews.model_feedback_decisions(db, start, before)
     return ReportMetrics(
         average_processing_days=_average(processing),
         median_processing_days=Metric(
@@ -69,4 +71,9 @@ def metrics(db: Session, start: datetime | None, before: datetime | None) -> Rep
         currently_overdue=sum(
             a.status not in CLOSED_STATUSES and a.due_at < now for a in applications
         ),
+        # Precision: ignored findings say nothing about whether the AI was right.
+        ai_findings_confirmed_percent=_percent(
+            [d == FeedbackDecision.ACCEPTED for d in decisions if d != FeedbackDecision.IGNORED]
+        ),
+        ai_findings_ignored_percent=_percent([d == FeedbackDecision.IGNORED for d in decisions]),
     )

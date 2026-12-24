@@ -26,3 +26,8 @@ services:
       # The exact frontend address, such as https://your-project.vercel.app
       - key: ALLOWED_ORIGINS
         sync: false
+      # Optional. Without it, AI assistance shows the rule-based checks only.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CHAT_MODEL
+        value: openai/gpt-oss-120b

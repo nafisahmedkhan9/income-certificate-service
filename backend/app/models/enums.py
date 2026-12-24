@@ -100,8 +100,33 @@ class Language(StrEnum):
 
 
 class AIProviderName(StrEnum):
-    GEMINI = "gemini"
+    GROQ = "groq"
     RULES = "rules"
+
+
+class FallbackReason(StrEnum):
+    """Why a review contains only the rule-based checks."""
+
+    NOT_CONFIGURED = "not_configured"
+    TIMEOUT = "timeout"
+    RATE_LIMITED = "rate_limited"
+    PROVIDER_ERROR = "provider_error"
+    INVALID_OUTPUT = "invalid_output"
+    UNSAFE_OUTPUT = "unsafe_output"
+
+
+class FindingType(StrEnum):
+    MISSING_INFORMATION = "missing_information"
+    MISSING_DOCUMENT = "missing_document"
+    POSSIBLE_INCONSISTENCY = "possible_inconsistency"
+    UNRESOLVED_OBSERVATION = "unresolved_observation"
+    VERIFICATION_POINT = "verification_point"
+
+
+class Severity(StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
 
 
 class FeedbackDecision(StrEnum):

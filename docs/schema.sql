@@ -153,7 +153,7 @@ CREATE TABLE ai_reviews (
   officer_id          INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   stage               TEXT NOT NULL CHECK (stage IN ('clerk_review','reviewer_review','final_review')),
   language            TEXT NOT NULL CHECK (language IN ('mr','en')),
-  provider            TEXT NOT NULL CHECK (provider IN ('gemini','rules')),
+  provider            TEXT NOT NULL CHECK (provider IN ('groq','rules')),
   model               TEXT,
   fallback_reason     TEXT,
   application_version INTEGER NOT NULL,

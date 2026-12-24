@@ -4,6 +4,7 @@ import shutil
 # Importing app.main builds an app from the environment; keep the developer's .env out of tests.
 os.environ["JWT_SECRET"] = "test-secret-" + "x" * 40
 os.environ["ENVIRONMENT"] = "development"
+os.environ["GROQ_API_KEY"] = ""  # tests never call the real provider
 
 import pytest
 from fastapi.testclient import TestClient

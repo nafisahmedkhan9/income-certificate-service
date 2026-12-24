@@ -19,7 +19,7 @@ export type WorkflowAction =
   | 'resubmit'
   | 'approve'
   | 'reject'
-export type AllowedAction = WorkflowAction | 'edit' | 'upload_document' | 'verify_document'
+export type AllowedAction = WorkflowAction | 'edit' | 'upload_document' | 'verify_document' | 'use_ai'
 export type DocumentCategory =
   | 'identity_proof'
   | 'address_proof'
@@ -210,4 +210,40 @@ export interface ReportMetrics {
   returned_percent: Metric
   complete_at_first_submission_percent: Metric
   currently_overdue: number
+  ai_findings_confirmed_percent: Metric
+  ai_findings_ignored_percent: Metric
+}
+
+export const FEEDBACK_DECISIONS = ['accepted', 'ignored', 'overridden'] as const
+export type FeedbackDecision = (typeof FEEDBACK_DECISIONS)[number]
+export type Severity = 'low' | 'medium' | 'high'
+
+export interface AIFinding {
+  id: string
+  source: 'rules' | 'ai'
+  type: string
+  severity: Severity
+  message: string
+  evidence_reference: string | null
+  recommendation: string
+  feedback: { decision: FeedbackDecision; remarks: string | null; created_at: string } | null
+}
+
+export interface AIReview {
+  id: number
+  application_id: number
+  officer: Officer
+  stage: Status
+  language: string
+  provider: 'groq' | 'rules'
+  model: string | null
+  fallback_reason: string | null
+  outdated: boolean
+  created_at: string
+  summary: string
+  findings: AIFinding[]
+  suggested_next_step: string
+  draft_remarks: string
+  limitations: string[]
+  disclaimer: string
 }

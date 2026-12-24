@@ -8,6 +8,7 @@ from app.repositories import applications, assignments
 from app.schemas.applications import AllowedAction
 from app.security.permissions import Capability, role_can
 from app.services.workflow_rules import (
+    AI_STATUSES,
     EDIT_STATUSES,
     UPLOAD_STATUSES,
     VERIFY_STATUSES,
@@ -76,6 +77,7 @@ def allowed_actions(user: User, status: str, assignee_id: int | None) -> list[Al
         (AllowedAction.EDIT, EDIT_STATUSES),
         (AllowedAction.UPLOAD_DOCUMENT, UPLOAD_STATUSES),
         (AllowedAction.VERIFY_DOCUMENT, VERIFY_STATUSES),
+        (AllowedAction.USE_AI, AI_STATUSES),
     ):
         if status in statuses.get(role, ()):
             actions.append(action)

@@ -7,6 +7,7 @@ import { useApplication, useHistory } from '../api/applications'
 import { PriorityBadge, StatusBadge } from '../components/Badges'
 import { buttonClass } from '../components/Button'
 import { Card, EmptyState, ErrorState, Facts, Loading, Notice } from '../components/States'
+import { AIPanel } from '../features/ai/AIPanel'
 import { DocumentChecklist } from '../features/documents/DocumentChecklist'
 import { HistoryTimeline } from '../features/history/HistoryTimeline'
 import { ActionBar } from '../features/workflow/ActionBar'
@@ -15,7 +16,7 @@ import { useTitle } from '../hooks/useTitle'
 import type { ApplicationDetail, Stage } from '../types/api'
 import { NotFoundPage } from './NotFoundPage'
 
-const TABS = ['overview', 'applicant', 'documents', 'remarks', 'history'] as const
+const TABS = ['overview', 'applicant', 'documents', 'ai', 'remarks', 'history'] as const
 type Tab = (typeof TABS)[number]
 
 export function ApplicationDetailPage() {
@@ -40,6 +41,7 @@ function Detail({ id }: { id: number }) {
     overview: <Overview application={application} />,
     applicant: <Applicant application={application} />,
     documents: <DocumentChecklist application={application} />,
+    ai: <AIPanel application={application} />,
     remarks: <Remarks application={application} />,
     history: (
       <Card>
